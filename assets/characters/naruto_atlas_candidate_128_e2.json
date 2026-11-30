@@ -1,0 +1,46 @@
+{
+  "version": "9A.6.E.2-candidate",
+  "image": "naruto_atlas_candidate_128_e2.png",
+  "format": "RGBA PNG",
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "columns": 16,
+  "rows": 4,
+  "origin": {
+    "x": 64,
+    "y": 118
+  },
+  "directions": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+  },
+  "animations": {
+    "idle": {
+      "startColumn": 0,
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "startColumn": 4,
+      "frameCount": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "run": {
+      "startColumn": 8,
+      "frameCount": 4,
+      "fps": 12,
+      "loop": true
+    },
+    "attack": {
+      "startColumn": 12,
+      "frameCount": 4,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "notes": "Candidate only. Uniform source scale 0.38; source pose shifts preserved. Attack timing not yet synchronized with gameplay. No other animation states or transformations. E.2 replaces only down/up sprint cells (columns 8\u201311) with arms-back poses at common source scale 0.28; artistic acceptance pending."
+}

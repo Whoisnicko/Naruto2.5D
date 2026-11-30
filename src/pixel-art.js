@@ -44,13 +44,22 @@ elite:{"hair":"#c0b4a4","hairLight":"#f4e0ba","hairShade":"#75696c","shirt":"#49
  clone:{hair:'#edc448',hairLight:'#fff0a1',hairShade:'#bf8739',shirt:'#f58b36',shade:'#b94b30',light:'#ffb650',trim:'#26344c',metal:'#bacfd3'}
 };
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-function cell(w,h){
+function cell(w,h,scale=1){
+ if(scale!==1)return detailCell(w,h,scale);
  const c=canvas(w,h),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
  function rect(x,y,w,h,col){if(w<=0||h<=0)return;ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
  function poly(pts,col){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);for(let y=Math.max(0,Math.floor(Math.min(...ys)));y<=Math.min(h-1,Math.ceil(Math.max(...ys)));y++)for(let x=Math.max(0,Math.floor(Math.min(...xs)));x<=Math.min(w-1,Math.ceil(Math.max(...xs)));x++){let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y+.5)!==(b[1]>y+.5)&&x+.5<(b[0]-a[0])*(y+.5-a[1])/(b[1]-a[1])+a[0])inside=!inside;}if(inside)rect(x,y,1,1,col);}}
  function ellipse(x,y,rx,ry,col){for(let yy=Math.floor(y-ry);yy<=Math.ceil(y+ry);yy++)for(let xx=Math.floor(x-rx);xx<=Math.ceil(x+rx);xx++)if(((xx+.5-x)/rx)**2+((yy+.5-y)/ry)**2<=1)rect(xx,yy,1,1,col);}
  function line(x,y,xx,yy,col,w=1){const n=Math.max(1,Math.ceil(Math.max(Math.abs(xx-x),Math.abs(yy-y))));for(let i=0;i<=n;i++)rect(Math.round(x+(xx-x)*i/n)-Math.floor(w/2),Math.round(y+(yy-y)*i/n)-Math.floor(w/2),w,w,col);}
  return {c,ctx,rect,poly,ellipse,line};
+}
+// Review-only native rasterizer: same logical geometry, more physical pixels, hard edges.
+function detailCell(w,h,scale){
+ const c=canvas(Math.round(w*scale),Math.round(h*scale)),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+ const rect=(x,y,w,h,col)=>{if(w<=0||h<=0)return;const a=Math.round(x*scale),b=Math.round(y*scale),d=Math.round((x+w)*scale),e=Math.round((y+h)*scale);ctx.fillStyle=col;ctx.fillRect(a,b,d-a,e-b);};
+ function poly(pts,col){const q=pts.map(([x,y])=>[x*scale,y*scale]);const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);ctx.fillStyle=col;for(let y=Math.max(0,Math.floor(Math.min(...ys)));y<=Math.min(c.height-1,Math.ceil(Math.max(...ys)));y++)for(let x=Math.max(0,Math.floor(Math.min(...xs)));x<=Math.min(c.width-1,Math.ceil(Math.max(...xs)));x++){let inside=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[i],b=q[j];if((a[1]>y+.5)!==(b[1]>y+.5)&&x+.5<(b[0]-a[0])*(y+.5-a[1])/(b[1]-a[1])+a[0])inside=!inside;}if(inside)ctx.fillRect(x,y,1,1);}}
+ function line(x,y,xx,yy,col,w=1){const n=Math.max(1,Math.ceil(Math.max(Math.abs(xx-x),Math.abs(yy-y))*scale));for(let i=0;i<=n;i++)rect(x+(xx-x)*i/n-Math.floor(w/2),y+(yy-y)*i/n-Math.floor(w/2),w,w,col);}
+ return {c,ctx,rect,poly,line};
 }
 // Dedicated Shukaku chakra avatar; original procedural directional atlas.
 function shukakuCell(dir,frame){
@@ -81,13 +90,13 @@ function whiteSerpentCell(dir,frame){
  for(let i=0;i<4;i++)rect(4+i*4,28+(i%2),2,1,purple);
  return s.c;
 }
-function actorCell(kind,dir,frame,gear=null,kyubi=false){
+function actorCell(kind,dir,frame,gear=null,kyubi=false,scale=1){
  if(kind==='whiteSerpent')return whiteSerpentCell(dir,frame);
  if(kind==='shukaku')return shukakuCell(dir,frame);
  const extra=frame>=44?frame-44:-1;if(extra>=0)frame=[14,14,15,14,14,14,15,15,6,7,8,9,6,0,13,13,6,10,11,12][extra];
  const ras=frame>=38?frame-38:-1;if(ras>=0)frame=[14,14,14,7,12,0][ras];
  const special=frame>=22?Math.floor((frame-22)/4):-1,stage=frame>=22?(frame-22)%4:0;if(special>=0)frame=[14,14,15,14][stage];
- const sage=kind==='jiraiyaSage';if(sage)kind='jiraiya';const sasukeForm=kind==='sasukeSharingan'?1:kind==='sasukeMarked'?2:kind==='sasukeCursed'?3:kind==='sasukeInjured'?4:0;if(sasukeForm)kind='sasuke';const kimiForm=kind==='kimiMarked'?1:kind==='kimiCursed'?2:0;if(kimiForm)kind='kimimaro';const role=kind;const p=sasukeForm===3?{hair:'#56516d',hairLight:'#8782a2',hairShade:'#363247',shirt:'#847d91',shade:'#534f69',light:'#b0a7bd',trim:'#ddd9d7',metal:'#c8c7df'}:kimiForm===2?{hair:'#d6d6ce',hairLight:'#eee9df',hairShade:'#8b878d',shirt:'#8e7c74',shade:'#645956',light:'#b5a091',trim:'#554653',metal:'#f2eada'}:PALETTES[kind],s=cell(24,32),{rect,poly,line}=s;if(kind==='guard'||kind==='thrower')kind='enemy';
+ const sage=kind==='jiraiyaSage';if(sage)kind='jiraiya';const sasukeForm=kind==='sasukeSharingan'?1:kind==='sasukeMarked'?2:kind==='sasukeCursed'?3:kind==='sasukeInjured'?4:0;if(sasukeForm)kind='sasuke';const kimiForm=kind==='kimiMarked'?1:kind==='kimiCursed'?2:0;if(kimiForm)kind='kimimaro';const role=kind;const p=sasukeForm===3?{hair:'#56516d',hairLight:'#8782a2',hairShade:'#363247',shirt:'#847d91',shade:'#534f69',light:'#b0a7bd',trim:'#ddd9d7',metal:'#c8c7df'}:kimiForm===2?{hair:'#d6d6ce',hairLight:'#eee9df',hairShade:'#8b878d',shirt:'#8e7c74',shade:'#645956',light:'#b5a091',trim:'#554653',metal:'#f2eada'}:PALETTES[kind],s=cell(24,32,scale),{rect,poly,line}=s;if(kind==='guard'||kind==='thrower')kind='enemy';
  const side=dir===1||dir===2,back=dir===3,run=frame>=6&&frame<=9,walk=frame>=2&&frame<=5,attack=frame>=10&&frame<=12||frame>=16,cast=frame===14||frame===15,kick=frame>=16&&frame<=18,finish=frame>=19;
  const f=walk?(frame-2):run?(frame-6):0,step=[-3,0,3,0][f],bob=(walk||run)&&f%2===1?1:frame===1?1:0;
  const phase=kick?frame-16:finish?frame-19:attack?frame-10:cast?frame-14:0;const lean=ras>=0&&kind==='player'?(side?[0,-1,0,3,2,0][ras]:0):side&&run?2:side&&attack?(phase===1?2:0):0;const hx=12+lean,hy=8+bob,bodyY=16+bob;
@@ -263,9 +272,14 @@ function actorCell(kind,dir,frame,gear=null,kyubi=false){
   }
  }
  if(frame===13){rect(2,10,2,2,'#ffe4bc');rect(20,13,2,2,'#ffe4bc');}
- if(dir===1){const out=cell(24,32);out.ctx.translate(24,0);out.ctx.scale(-1,1);out.ctx.drawImage(s.c,0,0);return out.c;}
+ if(scale>1&&role==='player'&&!kyubi&&!gear){const unit=1/scale; // sparse clusters, never blur or rescale an existing sprite
+  if(!back){rect(hx-3,hy+1,side?0:6,unit,'#e0ece4');if(side)rect(hx+1,hy+1,4,unit,'#e0ece4');const ex=side?hx+3:hx-3;rect(ex,hy+4,unit,unit,'#e3f5f4');if(!side)rect(hx+3,hy+4,unit,unit,'#e3f5f4');if(!side){rect(hx-4,hy+6,1.5,unit,'#955f57');rect(hx+3,hy+6,1.5,unit,'#955f57');}}
+  rect(hx-4,hy-3,3,unit,'#fff0a1');rect(hx+2,hy-2,2,unit,'#e5ad42');if(!back){rect(9+lean,bodyY+4,unit,2.5,p.light);rect(side?15:11,bodyY+5,unit,3,'#eab166');}if(scale===2){rect(9,23,3,unit,'#e67b3b');rect(14,21,1.5,unit,'#ffc16a');}
+ }
+ if(dir===1){const out=cell(24,32,scale);out.ctx.translate(24*scale,0);out.ctx.scale(-1,1);out.ctx.drawImage(s.c,0,0);return out.c;}
  return s.c;
 }
+export function makeReviewFrame(kind,dir,frame,scale=1){if(![1,1.5,2].includes(scale)||!Number.isInteger(dir)||dir<0||dir>3||!Number.isInteger(frame)||frame<0||frame>=ACTOR_COLS)throw Error('Invalid review frame');return actorCell(kind,dir,frame,null,false,scale);}
 export function makeActorSheet(kind,gear=null,kyubi=false){
  const c=canvas(ACTOR_W*ACTOR_COLS,ACTOR_H*4),ctx=c.getContext('2d');
  for(let d=0;d<4;d++)for(let f=0;f<ACTOR_COLS;f++){if(f>=44&&!['player','sasuke','sakura','npc','striker','assassin','defender','caster','medic','summoner','elite'].includes(kind)){const src=[14,14,15,14,14,14,15,15,6,7,8,9,6,0,13,13,6,10,11,12][f-44];ctx.drawImage(c,src*ACTOR_W,d*ACTOR_H,ACTOR_W,ACTOR_H,f*ACTOR_W,d*ACTOR_H,ACTOR_W,ACTOR_H);}else ctx.drawImage(actorCell(kind,d,f,gear,kyubi),f*ACTOR_W,d*ACTOR_H);}

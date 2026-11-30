@@ -7,7 +7,7 @@ export function createBossSandboxTools({doc,bosses,actions}){
  boss.onchange=()=>renderPhases();
  function refresh(){const s=actions.state();dock.hidden=!s.available;const enabled=!!s.god;for(const b of [god,quick]){b.textContent='God Mode: '+(enabled?'ON':'OFF');b.setAttribute('aria-pressed',String(enabled));}
  $('bossSandboxVitals').textContent='HP '+Math.ceil(s.hp||0)+' / 100 · Chakra '+Math.ceil(s.chakra||0)+' / 100';
- $('bossSandboxMessage').textContent=s.scripted?'Scripted challenges still require their original input.':'Practice only · campaign saves are not changed.';
+ $('bossSandboxMessage').textContent=(s.scripted?'Scripted challenges still require their original input.':'Practice only · campaign saves are not changed.')+(s.build?' · '+s.build:'');
  return s;}
  function close(){if(!open)return false;open=false;if(dialog.open)dialog.close();actions.resume(context);context=null;refresh();return true;}
  function show(){const s=refresh();if(!s.available||open||!actions.canOpen())return false;context=actions.pause();open=true;boss.value=s.id&&bosses[s.id]?s.id:'mistSaga';renderPhases(s.phase||1);try{dialog.showModal();}catch{open=false;actions.resume(context);context=null;return false;}return true;}

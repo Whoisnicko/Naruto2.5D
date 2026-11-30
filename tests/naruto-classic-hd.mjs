@@ -18,9 +18,16 @@ ck('arena independent material map',read('src/pixel-renderer.js').includes('item
 ck('field independent sandbox guard',read('src/konoha-three-lab.js').includes('enabled:narutoHDRequested&&!campaignSession'));
 ck('legacy map preserved',read('src/pixel-renderer.js').includes('let selected=item.map')&&read('src/konoha-three-lab.js').includes('else if(sheet)ag.drawImage(sheet'));
 ck('navigation preserves opt-in',read('src/game.js').includes("narutoHDRequested?'&narutoHD=1':''")&&read('src/konoha-three-lab.js').includes("narutoHDRequested?'&narutoHD=1':''"));
-ck('versioned entrypoints',read('index.html').includes('game.js?v=9a6a')&&read('konoha-three-lab.html').includes('konoha-three-lab.js?v=9a6a'));
-ck('original arena world scale',read('src/pixel-renderer.js').includes('1.80*item.baseScale*(safeScale?pose.sx:1),2.40*item.baseScale'));
+ck('versioned entrypoints',read('index.html').includes('game.js?v=9a6c')&&read('konoha-three-lab.html').includes('konoha-three-lab.js?v=9a6c'));
+ck('original arena world scale',read('src/pixel-renderer.js').includes('1.80*item.baseScale*scale.sx,2.40*item.baseScale'));
 ck('original field world scale',read('src/konoha-three-lab.js').includes('new THREE.PlaneGeometry(1.5,2)'));
+
+for(const row of [0,1,2,3])for(const col of [0,1,2,5,6,9,56,57]){const opt={...good,row,col};ck('HD motion '+row+'/'+col,api.classicHDColumn(opt)===(hasClassicHDFrame(row,col)?col:0));}
+for(const col of [10,13,38,52,60])ck('no invented combat '+col,api.classicHDColumn({...good,col})===null);
+ck('no HD in Kyubi',api.classicHDColumn({...good,row:3,actor:{character:'naruto',kyubi:1}})===null);
+ck('no HD if missing',api.classicHDColumn({...good,ready:false,row:3})===null);
+ck('fixed sprite proportions',api.classicHDScale(true,{sx:1.2,sy:.8}).sx===1&&api.classicHDScale(true,{sx:1.2,sy:.8}).sy===1);
+ck('legacy pose unchanged',api.classicHDScale(false,{sx:1.2,sy:.8}).sx===1.2&&api.classicHDScale(false,{sx:1.2,sy:.8}).sy===.8);
 return checks;
 })();
 const png=readFileSync(new URL('../assets/characters/naruto-9a6a-locomotion.png',import.meta.url));checks.push({name:'PNG dimensions',pass:png.readUInt32BE(16)===720&&png.readUInt32BE(20)===384});

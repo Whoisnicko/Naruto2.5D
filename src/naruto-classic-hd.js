@@ -15,4 +15,13 @@ export function loadClassicHD(enabled,{createImage=()=>new Image(),url=new URL('
  if(enabled){try{const img=createImage();img.onload=()=>{if(state!=='loading')return;if(img.naturalWidth===HD_CELL.w*HD_CELL.cols&&img.naturalHeight===HD_CELL.h*HD_CELL.rows){image=img;state='ready';}else state='fallback';};img.onerror=()=>{if(state==='loading')state='fallback';};img.src=url;}catch{state='fallback';}}
  return {get state(){return state;},get image(){return image;}};
 }
-export function classicHDLabel(state){return state==='ready'?'Naruto HD · idle / front & left movement · legacy for other states':state==='loading'?'Naruto HD loading · legacy visible':state==='fallback'?'Naruto HD unavailable · legacy fallback':'Legacy sprites';}
+export function classicHDLabel(state){return state==='ready'?'9A.6.C · fixed scale · missing motion holds HD idle · legacy combat':state==='loading'?'Naruto HD loading · legacy visible':state==='fallback'?'Naruto HD unavailable · legacy fallback':'Legacy sprites';}
+
+// 9A.6.C: keep the same anatomy during ordinary locomotion. Missing motion holds the directional HD idle; no fabricated frames.
+export function classicHDColumn(options){
+ if(useClassicHDFrame(options))return options.col;
+ const c=options.col;
+ if(Number.isInteger(c)&&((c>=2&&c<=9)||(c>=56&&c<=57))&&useClassicHDFrame({...options,col:0}))return 0;
+ return null;
+}
+export function classicHDScale(usesHD,pose){return usesHD?{sx:1,sy:1}:{sx:pose.sx,sy:pose.sy};}

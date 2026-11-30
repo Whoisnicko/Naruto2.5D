@@ -3,8 +3,8 @@ import {CHARACTERS,characterFor,characterSkill,canSelectCharacter,skillLabel} fr
 'use strict';
 import { createRenderer } from './renderer.js?v=6g2';
 import {valleyCamera} from './arenas/sasuke-valley-data.js?v=6g9';
-import { createPixelSystem } from './pixel-renderer.js?v=9a6a';
-import {classicHDRequested} from './naruto-classic-hd.js?v=9a6a';
+import { createPixelSystem } from './pixel-renderer.js?v=9a6c';
+import {classicHDRequested} from './naruto-classic-hd.js?v=9a6c';
 import { COMBAT,stepMotion,directionToward,chooseAttackTarget,actionResource,canPayAction,payAction } from './combat-data.js';
 import {attackCone as sharedAttackCone,rasenganContact,rasenganSplash,responsiveMeleeTarget,steerRasengan,meleeAimDuringWindup,meleeAreaOutline,cloneSpawnPoints,cloneTarget,projectileContacts,techniqueBuffer} from './field-combat-rules.js?v=6f2';
 import {PERFORMANCE_PRESETS,normalizePerformance,createPerformanceController} from './performance-core.js';
@@ -968,7 +968,7 @@ function render(dt,animDt=dt){
 
 $('error').textContent='';$('start').disabled=false;$('importMenu').disabled=false;refreshRecovery();try{$('continue').disabled=!readSave(DATA.enemies.length);}catch(e){$('continue').disabled=true;$('error').textContent='Guardado anterior inválido o almacenamiento bloqueado. Recuperá un respaldo local o importá un archivo.';}
 let renderRate=0,renderWorst=0,renderSampleAt=0,animSinceRender=0,renderDeadline=0,lastLimit='',lastRunning=false,lastActiveRender=null;
-function returnToFieldSandbox(){if(!ink?.active)ink?.show('Preparing scene…');running=false;const encounter=new URLSearchParams(location.search).get('returnEncounter')||'';location.replace(sandboxReturnURL(encounter,narutoHDRequested?'9a6a':'6g3')+(narutoHDRequested?'&narutoHD=1':''));}
+function returnToFieldSandbox(){if(!ink?.active)ink?.show('Preparing scene…');running=false;const encounter=new URLSearchParams(location.search).get('returnEncounter')||'';location.replace(sandboxReturnURL(encounter,narutoHDRequested?'9a6c':'6g3')+(narutoHDRequested?'&narutoHD=1':''));}
 function loop(now){requestAnimationFrame(loop);const frameStart=performance.now(),real=Math.max(.001,(now-last)/1000),dt=Math.min(.05,real);last=now;
  if(defeat.active){feedback.tick(real);const f=defeat.update(real);if(defeat.active){p.deathFall=f.fall;canvas.style.visibility='visible';$('hud').style.visibility='visible';render(Math.min(.1,real),0);}return;}
  const route=routeHost({active:$('menu').style.display==='none',child:!!campaignWorld,modal:!!modal,arena:arenaIsolationAt!==null,exam:!!examRun,scene:!!mistScene,sandbox});
@@ -999,7 +999,7 @@ bossSandboxTools=createBossSandboxTools({doc:document,bosses:PRACTICE_BOSSES,act
  refill:()=>{if(sandbox&&p.hp>0){p.hp=p.chakra=100;p.stamina=100;cd={};}},
  level:()=>{if(sandbox&&p.hp>0){sandboxBoost(p,rpg,'five',addItem);syncRPG();}},
  rage:()=>{if(sandbox&&p.character==='naruto'&&p.hp>0)p.kyubiRage=100;},
- launch:(id,phase)=>{const args=new URLSearchParams(location.search),url=practiceURL(id,phase,narutoHDRequested?'9a6a':'8b2',args.get('returnEncounter')||'');if(sandbox&&url){ink?.show('Preparing scene…');location.assign(url+(['zabuza','haku','mistSaga'].includes(id)?'&bridgePractice=1&review=6c3':'')+(wantsBalanceKit(location.search,sandbox)?'&balanceKit=1':'')+(narutoHDRequested?'&narutoHD=1':''));}},
+ launch:(id,phase)=>{const args=new URLSearchParams(location.search),url=practiceURL(id,phase,narutoHDRequested?'9a6c':'8b2',args.get('returnEncounter')||'');if(sandbox&&url){ink?.show('Preparing scene…');location.assign(url+(['zabuza','haku','mistSaga'].includes(id)?'&bridgePractice=1&review=6c3':'')+(wantsBalanceKit(location.search,sandbox)?'&balanceKit=1':'')+(narutoHDRequested?'&narutoHD=1':''));}},
  exit:returnToFieldSandbox}});bossSandboxTools.refresh();
 // Direct, isolated classic encounter practice requested by illustrated sandbox.
 // Preload the approved scene once before the title becomes interactive. Non-Mist direct practices skip it.

@@ -20,7 +20,7 @@ for(const flag of ["dashGuard","dashTime","invuln","substitution",null]){const b
 for(const phase of [1,2]){const b=mk();b.phase=phase;b.hp=phase===1?1500:750;const p=p0(b);let seen=new Set(),bad=false;let rng=123;const random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296};const bounded=(b,x,z)=>{let nx=b.x+x,nz=b.z+z;const d=Math.hypot(nx-spec.arena.x,nz-spec.arena.z);if(d>11.5){nx=spec.arena.x+(nx-spec.arena.x)*11.5/d;nz=spec.arena.z+(nz-spec.arena.z)*11.5/d;}b.x=nx;b.z=nz};for(let i=0;i<12000;i++){const angle=i*.002;p.x=spec.arena.x+Math.cos(angle)*(4+3*Math.sin(i*.004));p.z=spec.arena.z+Math.sin(angle)*(4+3*Math.sin(i*.004));tick(b,p,.01,bounded,nop,(e,b,a)=>{if(e==="windup"){seen.add(a.id);if(phase===1&&a.phase===2)bad=true}},random);if(!Number.isFinite(b.x+b.z+b.hp)||b.healed>1350)bad=true;}ck("120s phase "+phase+" stable and diverse ["+[...seen].join(",")+"]",!bad&&seen.size>=(phase===1?5:7));}
 ck("reactive evasion respects punish",game.includes("e.phase===2&&!e.intent&&!e.kabutoRecovery&&e.cooldowns.evasion<=0"));
 ck("heal interrupt marks punish",game.includes("if(e.id==='kabuto')e.kabutoRecovery=true"));
-ck("versioned import and entry",game.includes("from './boss-data.js?v=8b1';")&&html.includes("./src/game.js?v=8b1"));
+ck("versioned import and entry",game.includes("from './boss-data.js?v=8b2';")&&html.includes("./src/game.js?v=8b2"));
 ck("new warning colors",["sterileField","medicalPulse","incisionDash"].every(id=>game.includes("a.id==='"+id+"'?")));
 let syntax=true;try{new (Object.getPrototypeOf(async function(){}).constructor)(strip(game).replace(/import\.meta/g,"({url:'https://example.invalid/'})"));}catch(e){syntax=false;}ck("game module body syntax",syntax);
 return tests;

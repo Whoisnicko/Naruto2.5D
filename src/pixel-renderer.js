@@ -1,4 +1,5 @@
 import {KYUBI_ASSETS} from './kyubi-assets.js';
+import {ATLAS,loadNarutoHD,hdColumn} from './naruto-e4-render.js?v=9a6e5';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
 import {characterFor} from './character-data.js';
@@ -38,7 +39,8 @@ function makeShadowTexture(){
  return texture(c);
 }
 function shadowMesh(geometry,material){const o=new THREE.Mesh(geometry,material);o.rotation.x=-Math.PI/2;o.position.y=.024;return o;}
-export function createPixelSystem(scene,{clearFog=false}={}){
+export function createPixelSystem(scene,{clearFog=false,narutoHD=false}={}){
+ const hd=loadNarutoHD(narutoHD);let hdBase=null,hdFailed=false;
  const spriteMaterials=new Set();let noFog=!!clearFog;
  const sprite=(...args)=>{const s=makeSprite(...args);s.material.fog=!noFog;spriteMaterials.add(s.material);return s;};
  function setClearFog(value){value=!!value;if(noFog===value)return;noFog=value;for(const mat of spriteMaterials){mat.fog=!noFog;mat.needsUpdate=true;}}
@@ -74,7 +76,15 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   const safeScale=kind==='player'&&!a.fallen;item.obj.scale.set(1.80*item.baseScale*(safeScale?pose.sx:1),2.40*item.baseScale*(safeScale?pose.sy:1),1);
   if(kind==='player'){try{const red=a.character==='naruto'&&(a.kyubiLeft>0||a.anim?.kyubi),sheet=gearSheet(a.equipment,characterFor(a.character).art,red);if(item.map.image!==sheet){item.map.image=sheet;item.map.needsUpdate=true;}}catch(e){console.warn('Equipment art fallback',e);}}
   setFrame(item,anim.col,row);
-  const fall=a.fallen?(Number.isFinite(a.deathFall)?Math.max(0,Math.min(1,a.deathFall)):1):0;item.obj.center.set(.5,fall*.5);item.material.rotation=-Math.PI/2*fall;item.obj.position.set(a.x,.035+fall*.245+(a.air||0)*(1-fall),a.z);item.shadow.position.set(a.x,.024,a.z);item.shadow.scale.set(kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,1);
+  let hdActive=false;
+  if(kind==='player'){
+   const col=hd.state==='ready'&&!hdFailed?hdColumn(a,anim,item.clock,pose):null;
+   let selected=item.map;
+   if(col!==null)try{if(!hdBase)hdBase=texture(hd.image);if(!item.hdMap)item.hdMap=atlasMap(hdBase,ATLAS.cols,ATLAS.rows);frame(item.hdMap,col,row,ATLAS.cols,ATLAS.rows);selected=item.hdMap;hdActive=true;}catch(e){hdFailed=true;console.warn('Naruto E4 fallback',e);}
+   if(item.material.map!==selected){item.material.map=selected;item.material.needsUpdate=true;}
+   if(hdActive)item.obj.scale.set(2.40*item.baseScale,2.40*item.baseScale,1);
+  }
+  const fall=a.fallen?(Number.isFinite(a.deathFall)?Math.max(0,Math.min(1,a.deathFall)):1):0;item.obj.center.set(.5,hdActive?(ATLAS.cell-ATLAS.anchorY)/ATLAS.cell:fall*.5);item.material.rotation=-Math.PI/2*fall;item.obj.position.set(a.x,.035+fall*.245+(a.air||0)*(1-fall),a.z);item.shadow.position.set(a.x,.024,a.z);item.shadow.scale.set(kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,1);
   item.material.opacity=a.waterClone?.66:kind==='clone'?.84:1;item.material.color.setHex(a.shieldLeft>0?0xa5e5ff:a.waterClone?0x79d5ee:a.kyubiLeft>0||a.kyubi?0xffb8a0:a.flash>0?0xffe8cb:a.guard?0xffd98b:a.substitution>0?0xc9f1e4:a.hit>0&&!a.anim?0xffc1a3:a.patrol||a.temporary?(roleFor(a).tint||0xffffff):0xffffff);item.material.opacity=a.invuln>0&&kind==='player'?.75:a.role==='assassin'&&a.ai==='flank'?.55:item.material.opacity;
   if(['sasukeSharingan','sasukeMarked','sasukeCursed','zabuza','haku','jiraiyaSage'].includes(kind)&&a.sprinting&&dt>0&&item.clock-item.trailAt>.075){item.trailAt=item.clock;spawnTrail(a,row,true);}
   if(kind==='player'){hero={actor:a,row,item};if(characterFor(a.character).art==='player'&&a.sprinting&&a.motion&&dt>0&&item.clock-item.trailAt>(a.dashTime>0?.035:.085)){item.trailAt=item.clock;spawnTrail(a,row);}if(characterFor(a.character).art==='player'&&a.anim&&a.anim!==item.lastAnim&&a.anim.k==='j')spawnTrail(a,row);item.lastAnim=a.anim||null;}

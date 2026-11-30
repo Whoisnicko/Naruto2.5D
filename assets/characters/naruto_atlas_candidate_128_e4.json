@@ -1,0 +1,46 @@
+{
+  "version": "9A.6.E.4-candidate",
+  "image": "naruto_atlas_candidate_128_e4.png",
+  "format": "RGBA PNG",
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "columns": 16,
+  "rows": 4,
+  "origin": {
+    "x": 64,
+    "y": 118
+  },
+  "directions": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+  },
+  "animations": {
+    "idle": {
+      "startColumn": 0,
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "startColumn": 4,
+      "frameCount": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "run": {
+      "startColumn": 8,
+      "frameCount": 4,
+      "fps": 12,
+      "loop": true
+    },
+    "attack": {
+      "startColumn": 12,
+      "frameCount": 4,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "notes": "E.4 restores original high-resolution idle/walk sources with common isotropic 0.395 scale, source cell center and shared ground anchor. 32 E.3 sprint/attack cells preserved byte-for-byte in decoded RGBA. Anatomy and visual transitions pending playtest."
+}

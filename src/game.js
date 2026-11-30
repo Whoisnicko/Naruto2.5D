@@ -3,7 +3,8 @@ import {CHARACTERS,characterFor,characterSkill,canSelectCharacter,skillLabel} fr
 'use strict';
 import { createRenderer } from './renderer.js?v=6g2';
 import {valleyCamera} from './arenas/sasuke-valley-data.js?v=6g9';
-import { createPixelSystem } from './pixel-renderer.js?v=6e2';
+import { createPixelSystem } from './pixel-renderer.js?v=9a6e5';
+import {enabled as hdEnabled} from './naruto-e4-render.js?v=9a6e5';
 import { COMBAT,stepMotion,directionToward,chooseAttackTarget,actionResource,canPayAction,payAction } from './combat-data.js';
 import {attackCone as sharedAttackCone,rasenganContact,rasenganSplash,responsiveMeleeTarget,steerRasengan,meleeAimDuringWindup,meleeAreaOutline,cloneSpawnPoints,cloneTarget,projectileContacts,techniqueBuffer} from './field-combat-rules.js?v=6f2';
 import {PERFORMANCE_PRESETS,normalizePerformance,createPerformanceController} from './performance-core.js';
@@ -39,7 +40,7 @@ const activeArtArena=()=>activePresentation(bridgePresentation,kabutoPresentatio
 const audio=createAudio(),feedback=createFeedback(view,$('damageLayer')),levelUp=createLevelUp(audio),defeat=createDefeatSequence(audio),ink=window.ShinobiInk?.create();
 // Restore WebAudio on real keyboard/pointer interaction, including direct practice.
 addEventListener('pointerdown',()=>audio.unlock(),{capture:true,passive:true});addEventListener('keydown',()=>audio.unlock(),{capture:true,passive:true});
-let pixels=null;try{pixels=createPixelSystem(view.scene);}catch(e){console.warn('Pixel assets fallback',e);} 
+let pixels=null;try{pixels=createPixelSystem(view.scene,{narutoHD:hdEnabled(location.search)});}catch(e){console.warn('Pixel assets fallback',e);} 
 const rgb=h=>[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255], C={grass:rgb('87ad59'),path:rgb('e0bf87'),wood:rgb('815744'),roof:rgb('b45745'),wall:rgb('f2d5a0'),dark:rgb('344357'),water:rgb('5dabc0'),leaf:rgb('50874d'),stone:rgb('a2a498'),orange:rgb('ed8332'),skin:rgb('eec09a'),hair:rgb('f4ca48'),blue:rgb('6ee8ff')};
 let stressRun=null,stressReport='',lastWorldSpriteVisibility=null;let mesh=[];function tri(a,b,c,color){const r=color[0],g=color[1],v=color[2];mesh.push(a[0],a[1],a[2],r,g,v,b[0],b[1],b[2],r,g,v,c[0],c[1],c[2],r,g,v)}function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
 function box(x,y,z,w,h,d,col){let a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],A=[a[0],y+h,a[2]],B=[b[0],y+h,b[2]],D=[c[0],y+h,c[2]],E=[e[0],y+h,e[2]];quad(A,E,D,B,col);quad(a,A,B,b,col);quad(b,B,D,c,col);quad(c,D,E,e,col);quad(e,E,A,a,col)}

@@ -1,0 +1,46 @@
+{
+  "version": "9A.6.E.3-candidate",
+  "image": "naruto_atlas_candidate_128_e3.png",
+  "format": "RGBA PNG",
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "columns": 16,
+  "rows": 4,
+  "origin": {
+    "x": 64,
+    "y": 118
+  },
+  "directions": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+  },
+  "animations": {
+    "idle": {
+      "startColumn": 0,
+      "frameCount": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "startColumn": 4,
+      "frameCount": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "run": {
+      "startColumn": 8,
+      "frameCount": 4,
+      "fps": 12,
+      "loop": true
+    },
+    "attack": {
+      "startColumn": 12,
+      "frameCount": 4,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "notes": "E.3: replaces 32 idle/walk frames using the newly generated sheet, common uniform source scale 0.79, waist-centered pivot, idle baseline 118 and walk baseline 116. E.2 run and attack 32 cells preserved pixel-exact. Hair/silhouette calibration is approximate; visual anatomy approval pending. No gameplay integration."
+}

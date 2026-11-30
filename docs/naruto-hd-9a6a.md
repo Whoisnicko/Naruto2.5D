@@ -10,3 +10,6 @@ User approved Kyubi crimson particles at 150% and requested continuation. This s
 - Attack and Kyubi: expect existing art, effects and timing, no new clone assistant yet.
 - Compare without flag, other heroes and campaign unchanged, no saved sandbox progress.
 - Check C controls, responsiveness, performance and missing asset fallback.
+
+## 9A.6.B — QA gate (30 November 2026)
+User reports persistent severe animation errors; 9A.6.A is rejected for promotion. Confirmed incomplete direction coverage, intentional legacy fallback for unsupported cells, and runtime pose scaling applied to HD sprites. Added naruto-animation-qa.html on art/naruto-9a6a: loads the exact existing PNG, previews real frames without legacy substitutions or pose distortion, reports alpha bounds and missing cells. Expected preview https://art-naruto-9a6a.naruto2-5d.pages.dev/naruto-animation-qa.html ; Cloudflare deployment and browser visuals not verified. No new art or gameplay changes; production main remains untouched. Require complete four-direction locomotion and stable proportions before gameplay reintegration.

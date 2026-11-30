@@ -123,16 +123,16 @@ export function tickHaku(b,p,dt,move,signal,random=Math.random){
 }
 
 export const WORLD_BOSSES={kabuto:{id:'kabuto',name:'Kabuto Yakushi',hp:1500,speed:4.9,arena:{x:36,z:-30,r:12,name:'Abandoned Medical Outpost'},xp:650,coins:420,reward:[['medicalGloves',1],['pill',3]],patterns:[
-{id:'scalpel',name:'Chakra Scalpel',shape:'line',radius:1.1,length:5,reach:5,windup:.55,damage:24,cooldown:3},
-{id:'disrupt',name:'Nervous System Disruption',shape:'target',radius:3.2,reach:11,windup:1,damage:16,cooldown:12},
+{id:'scalpel',name:'Chakra Scalpel',shape:'line',radius:1.1,length:5,reach:5,windup:.55,damage:30,cooldown:3},
+{id:'disrupt',name:'Nervous System Disruption',shape:'target',radius:3.2,reach:11,windup:1,damage:22,cooldown:10},
 {id:'heal',name:'Medical Regeneration',shape:'circle',radius:2,reach:30,windup:2.8,damage:0,cooldown:20},
 {id:'evasion',name:'Evasive Step',shape:'circle',radius:1,reach:5,windup:.25,damage:0,cooldown:7},
-{id:'extract',name:'Chakra Extraction',shape:'target',radius:3.3,reach:12,windup:1.15,damage:15,cooldown:14},
- {id:'incisionDash',name:'Chakra Scalpel · Incision Dash',shape:'line',radius:1.05,length:9,reach:9,windup:.85,damage:23,cooldown:8,lunge:3.2,recovery:1.0},
- {id:'medicalPulse',name:'Medical Pulse · Backstep',shape:'circle',radius:3.6,reach:3.6,windup:.75,damage:18,cooldown:8,retreat:2,recovery:1.1},
- {id:'sterileField',name:'Sterile Field · Inside or Outside',shape:'annulus',inner:3,radius:8,reach:8.5,windup:1.25,damage:22,cooldown:13,phase:2,recovery:1.2},
- {id:'cross',name:'Surgical Cross',shape:'line',radius:1.2,length:10,reach:10,windup:.85,damage:27,cooldown:9,phase:2},
- {id:'autopsy',name:'Autopsy Protocol',shape:'target',radius:2.5,reach:24,windup:.9,damage:14,cooldown:15,phase:2,pulses:3}
+{id:'extract',name:'Chakra Extraction',shape:'target',radius:3.3,reach:12,windup:1.15,damage:21,cooldown:12},
+ {id:'incisionDash',name:'Chakra Scalpel · Incision Dash',shape:'line',radius:1.05,length:9,reach:9,windup:.85,damage:30,cooldown:6.5,lunge:3.2,recovery:1.0},
+ {id:'medicalPulse',name:'Medical Pulse · Backstep',shape:'circle',radius:3.6,reach:3.6,windup:.75,damage:24,cooldown:7,retreat:2,recovery:1.1},
+ {id:'sterileField',name:'Sterile Field · Inside or Outside',shape:'annulus',inner:3,radius:8,reach:8.5,windup:1.25,damage:29,cooldown:11,phase:2,recovery:1.2},
+ {id:'cross',name:'Surgical Cross',shape:'line',radius:1.2,length:10,reach:10,windup:.85,damage:34,cooldown:9,phase:2},
+ {id:'autopsy',name:'Autopsy Protocol',shape:'target',radius:2.5,reach:24,windup:.9,damage:18,cooldown:15,phase:2,pulses:3}
 ]},gaara:{id:'gaara',name:'Gaara',hp:1900,speed:3.6,arena:{x:36,z:34,r:13,name:'Southern Sand Basin'},marker:'#edbd70',xp:850,coins:550,reward:[['sandArmor',1],['pill',3]],patterns:[
  {id:'sandWave',name:'Sand Wave',shape:'line',radius:2,length:14,reach:15,windup:.9,damage:24,cooldown:8},
  {id:'sandCoffin',name:'Sand Coffin',shape:'target',radius:3.3,reach:20,windup:1.2,damage:32,cooldown:14,zone:true},

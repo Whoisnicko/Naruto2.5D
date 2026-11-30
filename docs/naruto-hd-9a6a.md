@@ -1,0 +1,12 @@
+# 9A.6.A — Integration review
+
+
+## 9A.6.A — Naruto HD locomotion sandbox (30 November 2026)
+User approved Kyubi crimson particles at 150% and requested continuation. This subphase integrates only normal Naruto locomotion, no Kyubi FX or combat changes yet. Approved art normalized into actual transparent 720x384 PNG, 10 columns x 4 directional rows (down,left,right,up), 72x96 cell; 24 occupied cells, 20 unique frames (4 idle poses duplicated to fit existing 2-frame idle, 4 walk and 4 run in each of front/left). Front walk background removed from approved smiling GIF; 4 frames sampled from each six-frame walk; actual ninja-run sheet used. No mirror or invented directions: right/rear movement, brake, attack, special skills, hit, dash, fallen, Kyubi and other characters use existing renderer. HD outfit is fixed while equipped stats unchanged; paper-doll visual overlays, new portraits, breathing, remaining directions and additional animations deferred. At runtime load validates dimensions; late/missing/invalid asset leaves old art visible, no new gameplay state. Independent map in arena and fixed-resolution canvas in field, nearest filtering, old world geometry and pose timing preserved. Opt-in only narutoHD=1 AND actual sandbox, field additionally sandbox=1; campaign rejected. Return/stage navigation retains flag. Default old art. Asset blob verified identical to local SHA e2e82428c8843d245ebf27e93e3b97a3da8613cc (132347 bytes). 45/45 focused JS isolate checks incl syntax of 3 edited modules; URL query adapter used in isolate, repeatable Node test in tests/naruto-classic-hd.mjs includes PNG dimension assertion; not full browser or FPS verification. No production changes; preview expected https://art-naruto-9a6a.naruto2-5d.pages.dev/konoha-three-lab.html?sandbox=1&narutoHD=1&v=9a6a ; arena https://art-naruto-9a6a.naruto2-5d.pages.dev/?arenaPractice=1&boss=kabuto&phase=1&narutoHD=1&v=9a6a . Legacy comparison omit narutoHD=1. Main 8B.2, balance playtest pending. Next 9A.6.B after user feedback; 150% particle implementation deferred to 9A.6.D. All backlog retained.
+
+## Playtest
+- Field and arena: front/left idle/walk/run, scale and ground contact.
+- Turn right/up: expect old art for movement, new HD idle.
+- Attack and Kyubi: expect existing art, effects and timing, no new clone assistant yet.
+- Compare without flag, other heroes and campaign unchanged, no saved sandbox progress.
+- Check C controls, responsiveness, performance and missing asset fallback.

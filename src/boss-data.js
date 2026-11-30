@@ -128,6 +128,9 @@ export const WORLD_BOSSES={kabuto:{id:'kabuto',name:'Kabuto Yakushi',hp:1500,spe
 {id:'heal',name:'Medical Regeneration',shape:'circle',radius:2,reach:30,windup:2.8,damage:0,cooldown:20},
 {id:'evasion',name:'Evasive Step',shape:'circle',radius:1,reach:5,windup:.25,damage:0,cooldown:7},
 {id:'extract',name:'Chakra Extraction',shape:'target',radius:3.3,reach:12,windup:1.15,damage:15,cooldown:14},
+ {id:'incisionDash',name:'Chakra Scalpel · Incision Dash',shape:'line',radius:1.05,length:9,reach:9,windup:.85,damage:23,cooldown:8,lunge:3.2,recovery:1.0},
+ {id:'medicalPulse',name:'Medical Pulse · Backstep',shape:'circle',radius:3.6,reach:3.6,windup:.75,damage:18,cooldown:8,retreat:2,recovery:1.1},
+ {id:'sterileField',name:'Sterile Field · Inside or Outside',shape:'annulus',inner:3,radius:8,reach:8.5,windup:1.25,damage:22,cooldown:13,phase:2,recovery:1.2},
  {id:'cross',name:'Surgical Cross',shape:'line',radius:1.2,length:10,reach:10,windup:.85,damage:27,cooldown:9,phase:2},
  {id:'autopsy',name:'Autopsy Protocol',shape:'target',radius:2.5,reach:24,windup:.9,damage:14,cooldown:15,phase:2,pulses:3}
 ]},gaara:{id:'gaara',name:'Gaara',hp:1900,speed:3.6,arena:{x:36,z:34,r:13,name:'Southern Sand Basin'},marker:'#edbd70',xp:850,coins:550,reward:[['sandArmor',1],['pill',3]],patterns:[
@@ -184,32 +187,83 @@ export const VALLEY_RULES={thresholds:[.70,.45,.24,.05],curseRecoveryHP:.50,spee
 export const KIMI_RULES={stageOne:.65,stageTwo:.30,phaseSpeed:1.12,finalSpeed:1.28,forestLife:5,forestCap:4,forestSlow:.65,bulletCount:10,bulletSpeed:18,bulletCap:30};
 export const ORO_RULES={snakeHP:85,snakeCap:3,snakeLife:24,snakeSpeed:5.2,biteDamage:13,biteCooldown:3.2,biteWindup:.55,biteRange:1.7,phaseSpeed:1.2,shedThreshold:.30,huskHP:160,huskLife:3.5,shedHeal:360,venomLife:5,venomInterval:1,venomDamage:4,finalThreshold:.25,finalSpeed:1.36,cloudLife:4,cloudCap:2};
 export const GAARA_RULES={shieldHP:240,shieldDuration:4,shieldCooldown:18,shieldFirst:5,breakRecovery:1.5,zoneDuration:6,zoneSlow:.55,phaseSpeed:1.22,finalThreshold:.35,finalSpeed:1.38,finalScale:1.85,shurikenSpeed:15,shurikenCount:7,shurikenCap:28};
-export const KABUTO_RULES={healFraction:.30,healCap:.90,healThreshold:.70,interruptRecovery:2,disruptDuration:8,regenMultiplier:.35,extractChakra:28,phaseSpeed:1.25};
+export const KABUTO_RULES={healFraction:.30,healCap:.90,healThreshold:.70,interruptRecovery:2,disruptDuration:8,regenMultiplier:.35,extractChakra:28,phaseSpeed:1.25,recentCount:3,baseRecovery:.65,autopsyRecovery:1.35,closeRange:3.6,farRange:6};
 Object.assign(MIST_SCENES,{
  kabutoIntro:{title:'THE MEDICAL PRODIGY',lines:[['Kabuto','Interesting. Your chakra leaves a very readable signature.'],['Naruto','Quit staring and fight!'],['Kabuto','Very well. Let us see how long you last without your precious chakra.']]},
  kabutoPhase:{title:'THE ANATOMY OF A SHINOBI',lines:[['Kabuto','I underestimated you. No matter. I know exactly where to cut.'],['Naruto','I will not let you decide what I can do!']]},
  kabutoEnd:{title:'THE FAILED EXPERIMENT',lines:[['Kabuto','So much for my calculations. We will meet again.'],['Naruto','Next time, try fighting without the cheap tricks.']]}
 });
 Object.assign(MIST_CAMERA,{kabutoIntro:[{zoom:1.8,yaw:.18},{zoom:1.55,yaw:-.16},{zoom:2.2,yaw:.24}],kabutoPhase:[{zoom:2.4,yaw:-.22},{zoom:1.8,yaw:.14}],kabutoEnd:[{zoom:1.9,yaw:.2},{zoom:1.55,yaw:-.12}]});
-export function makeWorldBoss(id){const spec=WORLD_BOSSES[id];if(!spec)return null;return {...makeBoss(spec),x:spec.arena.x,z:spec.arena.z,independent:true,worldBoss:true,...(id==='jiraiya'?{cooldowns:Object.fromEntries(spec.patterns.map((a,i)=>[a.id,i%3])),lastPattern:null,oil:[],oilExposure:0,uses:{},lesson:null,air:0}:id==='sasuke'?{cooldowns:Object.fromEntries(spec.patterns.map((a,i)=>[a.id,i%3*2])),lastPattern:null,counterAt:0,evadeAt:0,evadeVisual:0,uses:{},rush:null,chain:null,electricTrails:[],electricExposure:0,fireZones:[],fireExposure:0,clashes:0,air:0}:id==='kimimaro'?{cooldowns:Object.fromEntries(spec.patterns.map((a,i)=>[a.id,i%3*2])),zones:[],lastPattern:null}:id==='orochimaru'?{cooldowns:{kusanagiSweep:0,snakeStrike:4,snakeSummon:7,venomBurst:3,serpentRush:6,trueFang:0,trueMiasma:0,trueEruption:0,trueCoil:0},clouds:[],snakes:[],husk:null,shedUsed:false,serial:0}:id==='gaara'?{cooldowns:{sandWave:0,sandCoffin:3,sandBurst:0,shukakuClaw:3,sandTsunami:7,sandDetonation:0,sandShuriken:0,tailRend:0,sandEruption:0},sandShield:0,sandShieldLeft:0,shieldAt:GAARA_RULES.shieldFirst,zones:[]}:{cooldowns:{scalpel:0,disrupt:5,heal:8,evasion:3,cross:4,extract:9,autopsy:8},healed:0}),orbitDir:1,orbitLeft:2};}
+export function makeWorldBoss(id){const spec=WORLD_BOSSES[id];if(!spec)return null;return {...makeBoss(spec),x:spec.arena.x,z:spec.arena.z,independent:true,worldBoss:true,...(id==='jiraiya'?{cooldowns:Object.fromEntries(spec.patterns.map((a,i)=>[a.id,i%3])),lastPattern:null,oil:[],oilExposure:0,uses:{},lesson:null,air:0}:id==='sasuke'?{cooldowns:Object.fromEntries(spec.patterns.map((a,i)=>[a.id,i%3*2])),lastPattern:null,counterAt:0,evadeAt:0,evadeVisual:0,uses:{},rush:null,chain:null,electricTrails:[],electricExposure:0,fireZones:[],fireExposure:0,clashes:0,air:0}:id==='kimimaro'?{cooldowns:Object.fromEntries(spec.patterns.map((a,i)=>[a.id,i%3*2])),zones:[],lastPattern:null}:id==='orochimaru'?{cooldowns:{kusanagiSweep:0,snakeStrike:4,snakeSummon:7,venomBurst:3,serpentRush:6,trueFang:0,trueMiasma:0,trueEruption:0,trueCoil:0},clouds:[],snakes:[],husk:null,shedUsed:false,serial:0}:id==='gaara'?{cooldowns:{sandWave:0,sandCoffin:3,sandBurst:0,shukakuClaw:3,sandTsunami:7,sandDetonation:0,sandShuriken:0,tailRend:0,sandEruption:0},sandShield:0,sandShieldLeft:0,shieldAt:GAARA_RULES.shieldFirst,zones:[]}:{cooldowns:{scalpel:0,disrupt:5,heal:8,evasion:3,cross:4,extract:9,autopsy:8,incisionDash:2,medicalPulse:4,sterileField:5},healed:0,recentAttacks:[]}),orbitDir:1,orbitLeft:2};}
 export const BOSS_POLISH={kabutoEvadeCooldown:7,kabutoEvadeDistance:2.6,kabutoLinkDelay:1.15,gaaraDustLife:3.5,gaaraDustCap:4,oroVenomTrailLife:4,kimimaroGuardReduction:.45,kimimaroBreakRecovery:1.35};
 function variedBossAttack(b,options,random,priority=null){if(!options.length)return null;b.attackUses??={};const picked=priority||options.slice().sort((a,c)=>(b.attackUses[a.id]||0)-(b.attackUses[c.id]||0)||a.cooldown-c.cooldown)[0];b.attackUses[picked.id]=(b.attackUses[picked.id]||0)+1;return picked;}
+// Kabuto-only contextual selection. Other bosses keep their existing scheduler.
+export function chooseKabutoAttack(b,ready,d,random=Math.random){
+ if(!ready.length)return null;
+ const heal=ready.find(a=>a.id==='heal');if(heal)return heal;
+ const recent=b.recentAttacks??[];
+ const alternatives=ready.filter(a=>a.id!==b.lastPattern);
+ const opts=alternatives.length?alternatives:ready;
+ const weights=opts.map(a=>{
+  const close=d<=KABUTO_RULES.closeRange,far=d>=KABUTO_RULES.farRange;
+  let weight=1;
+  if(a.id==='medicalPulse')weight=close?3:0.5;
+  if(a.id==='scalpel')weight=close?2:1;
+  if(a.id==='incisionDash')weight=far?3:0.7;
+  if(a.id==='sterileField')weight=!close?2.5:0.65;
+  if(a.id==='evasion')weight=.45;
+  if(a.id==='disrupt'||a.id==='extract')weight=close?.7:1.6;
+  if(recent.includes(a.id))weight*=.35;
+  return weight/(1+.25*(b.attackUses?.[a.id]||0));
+ });
+ let roll=Math.max(0,Math.min(.999999,random()))*weights.reduce((a,c)=>a+c,0);
+ for(let i=0;i<opts.length;i++){roll-=weights[i];if(roll<0)return opts[i];}
+ return opts[opts.length-1];
+}
+function rememberKabuto(b,a){
+ b.attackUses??={};b.attackUses[a.id]=(b.attackUses[a.id]||0)+1;
+ b.recentAttacks=[...(b.recentAttacks||[]),a.id].slice(-KABUTO_RULES.recentCount);b.lastPattern=a.id;
+}
+function kabutoPlayerExposed(p){return p.hp>0&&!(p.invuln>0)&&!(p.substitution>0)&&!(p.dashGuard>0)&&!(p.dashTime>0);}
 export function tickKabuto(b,p,clones,dt,move,hit,signal,random=Math.random){
  b.hit=Math.max(0,b.hit-dt);b.flash=Math.max(0,b.flash-dt);b.mark=Math.max(0,b.mark-dt);b.motion=b.sprinting=false;b.attack=Math.max(0,b.attack-dt);
  for(const k of Object.keys(b.cooldowns))b.cooldowns[k]=Math.max(0,b.cooldowns[k]-dt);
  if(b.anim){b.anim.left-=dt;if(b.anim.left<=0)b.anim=null;}
  if(b.phase===1&&b.hp<=b.maxHP/2)b.phasePending=true;
- if(b.phase===1&&b.phasePending&&b.intent?.id!=='heal'){b.phase=2;b.phasePending=false;if(b.intent)b.cooldowns[b.intent.id]=b.intent.cooldown;b.intent=null;b.anim=null;b.attack=1;signal('kabutoPhase',b);return;}
- if(b.intent){const a=b.intent;a.left-=dt;if(a.left<=1e-8){b.intent=null;b.cooldowns[a.id]=a.cooldown;b.attack=.65;
+ if(b.phase===1&&b.phasePending&&b.intent?.id!=='heal'){b.phase=2;b.phasePending=false;if(b.intent)b.cooldowns[b.intent.id]=b.intent.cooldown;b.intent=null;b.anim=null;b.attack=1;b.recentAttacks=[];b.lastPattern=null;signal('kabutoPhase',b);return;}
+ if(b.intent){
+  const a=b.intent;a.left-=dt;if(a.left>1e-8)return;
+  b.intent=null;b.cooldowns[a.id]=a.cooldown;b.attack=a.recovery??KABUTO_RULES.baseRecovery;
   if(a.id==='heal'){const amount=Math.max(0,Math.min(b.maxHP*KABUTO_RULES.healFraction,b.maxHP*KABUTO_RULES.healCap-b.healed,b.maxHP-b.hp));b.hp+=amount;b.healed+=amount;signal('kabutoHeal',b,{...a,amount});}
   else if(a.id==='evasion'){const v=directionToward(p.x-b.x,p.z-b.z);move(b,-v.z*2.4*b.orbitDir,v.x*2.4*b.orbitDir);signal('kabutoEvade',b,a);}
-  else {for(const q of [p,...clones])if(q.hp>0&&(q.life??1)>0&&(bossContains(a,q)||a.id==='cross'&&bossContains({...a,dx:-a.dz,dz:a.dx},q))){const landed=q===p&&!(p.invuln>0)&&!(p.substitution>0);hit(q,a.damage,b,bossPhysical(a)?'physical':'special');if(landed&&a.id==='disrupt')signal('kabutoDisrupt',b,a);if(landed&&a.id==='extract')signal('kabutoExtract',b,a);}signal('strike',b,a);
-   if(a.id==='disrupt'&&b.phase===2&&b.cooldowns.extract<=1e-8){const next=b.spec.patterns.find(q=>q.id==='extract');b.intent={...next,x:p.x,z:p.z,dx:a.dx,dz:a.dz,left:BOSS_POLISH.kabutoLinkDelay,total:BOSS_POLISH.kabutoLinkDelay};b.anim={k:'l',left:1.4,total:1.4,windup:1.15};b.lastPattern=next.id;signal('windup',b,b.intent);return;}
-   if(a.id==='autopsy'&&(a.pulse||1)<a.pulses){b.cooldowns[a.id]=0;b.attack=0;b.intent={...a,x:p.x,z:p.z,left:a.windup,total:a.windup,pulse:(a.pulse||1)+1};b.anim={k:'j',left:a.windup+.25,total:a.windup+.25,windup:a.windup};signal('windup',b,b.intent);}}
- }return;}
+  else{
+   let playerLanded=false;
+   for(const q of [p,...clones])if(q.hp>0&&(q.life??1)>0&&(bossContains(a,q)||a.id==='cross'&&bossContains({...a,dx:-a.dz,dz:a.dx},q))){
+    const exposed=q===p&&kabutoPlayerExposed(p);
+    hit(q,a.damage,b,bossPhysical(a)?'physical':'special');
+    if(exposed&&p.hp>0){playerLanded=true;if(a.id==='disrupt')signal('kabutoDisrupt',b,a);if(a.id==='extract')signal('kabutoExtract',b,a);}
+   }
+   if(p.hp<=0)return;
+   if(a.lunge){const x=b.x,z=b.z;move(b,a.dx*a.lunge,a.dz*a.lunge);b.motion=b.sprinting=distance(b,{x,z})>.01;}
+   if(a.retreat){const x=b.x,z=b.z;move(b,-a.dx*a.retreat,-a.dz*a.retreat);b.motion=b.sprinting=distance(b,{x,z})>.01;}
+   signal('strike',b,a);
+   if(a.id==='disrupt'&&playerLanded&&b.phase===2&&b.cooldowns.extract<=1e-8){
+    const next=b.spec.patterns.find(q=>q.id==='extract');b.intent={...next,x:p.x,z:p.z,dx:a.dx,dz:a.dz,left:BOSS_POLISH.kabutoLinkDelay,total:BOSS_POLISH.kabutoLinkDelay};b.anim={k:'l',left:1.4,total:1.4,windup:1.15};rememberKabuto(b,next);signal('windup',b,b.intent);return;
+   }
+   if(a.id==='autopsy'&&(a.pulse||1)<a.pulses){b.cooldowns[a.id]=0;b.attack=0;b.intent={...a,x:p.x,z:p.z,left:a.windup,total:a.windup,pulse:(a.pulse||1)+1};b.anim={k:'j',left:a.windup+.25,total:a.windup+.25,windup:a.windup};signal('windup',b,b.intent);}
+   else if(a.id==='autopsy')b.attack=KABUTO_RULES.autopsyRecovery;
+  }
+  return;
+ }
  const v=directionToward(p.x-b.x,p.z-b.z),d=distance(b,p);b.dirX=v.x;b.dirZ=v.z;
- if(!b.attack){const ready=b.spec.patterns.filter(a=>(a.phase||1)<=b.phase&&b.cooldowns[a.id]<=1e-8&&d<=a.reach&&(a.id!=='heal'||b.hp<=b.maxHP*KABUTO_RULES.healThreshold&&b.healed<b.maxHP*KABUTO_RULES.healCap));const heal=ready.find(a=>a.id==='heal');const varied=ready.filter(a=>a.id!==b.lastPattern);const opts=varied.length?varied:ready;const a=variedBossAttack(b,opts,random,heal);if(a){const windup=a.windup;b.intent={...a,x:a.shape==='target'?p.x:b.x,z:a.shape==='target'?p.z:b.z,dx:v.x,dz:v.z,left:windup,total:windup};b.anim={k:a.id==='heal'?'l':'j',left:windup+.25,total:windup+.25,windup};b.lastPattern=a.id;signal('windup',b,b.intent);return;}}
- b.orbitLeft-=dt;if(b.orbitLeft<=0){b.orbitDir*=-1;b.orbitLeft=1.3+random()*1.4;}const desired=b.cooldowns.scalpel<.5?2.5:5,radial=Math.max(-.75,Math.min(1,(d-desired)*.6)),tan=d>8?.15:.8,dir=directionToward(v.x*radial-v.z*tan*b.orbitDir,v.z*radial+v.x*tan*b.orbitDir),x=b.x,z=b.z;move(b,dir.x*dt*b.spec.speed*(b.phase===2?KABUTO_RULES.phaseSpeed:1),dir.z*dt*b.spec.speed*(b.phase===2?KABUTO_RULES.phaseSpeed:1));b.motion=Math.hypot(b.x-x,b.z-z)>.0001;if(b.motion)b.walk+=dt*10;else b.orbitDir*=-1;
+ // A real punish window: no new attack or movement until recovery ends.
+ if(b.attack>0)return;
+ const ready=b.spec.patterns.filter(a=>(a.phase||1)<=b.phase&&b.cooldowns[a.id]<=1e-8&&d<=a.reach&&(a.id!=='heal'||b.hp<=b.maxHP*KABUTO_RULES.healThreshold&&b.healed<b.maxHP*KABUTO_RULES.healCap));
+ const a=chooseKabutoAttack(b,ready,d,random);
+ if(a){const windup=a.windup;b.intent={...a,x:a.shape==='target'?p.x:b.x,z:a.shape==='target'?p.z:b.z,dx:v.x,dz:v.z,left:windup,total:windup};b.anim={k:a.id==='heal'?'l':'j',left:windup+.25,total:windup+.25,windup};rememberKabuto(b,a);signal('windup',b,b.intent);return;}
+ b.orbitLeft-=dt;if(b.orbitLeft<=0){b.orbitDir*=-1;b.orbitLeft=1.3+random()*1.4;}
+ const desired=b.cooldowns.scalpel<.5?2.5:5,radial=Math.max(-.75,Math.min(1,(d-desired)*.6)),tan=d>8?.12:d<3?.35:.65,dir=directionToward(v.x*radial-v.z*tan*b.orbitDir,v.z*radial+v.x*tan*b.orbitDir),x=b.x,z=b.z;
+ move(b,dir.x*dt*b.spec.speed*(b.phase===2?KABUTO_RULES.phaseSpeed:1),dir.z*dt*b.spec.speed*(b.phase===2?KABUTO_RULES.phaseSpeed:1));b.motion=Math.hypot(b.x-x,b.z-z)>.0001;if(b.motion)b.walk+=dt*10;else b.orbitDir*=-1;
 }
 
 Object.assign(MIST_SCENES,{

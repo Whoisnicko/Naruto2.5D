@@ -1,25 +1,42 @@
 {
-  "version": "VR12.0.3",
+  "version": "VR12.1",
+  "atlas": "naruto-vr121-locomotion.png",
   "cell": [
     128,
     128
   ],
   "grid": [
-    1,
+    15,
     4
   ],
-  "order": [
+  "directionOrder": [
     "down",
     "left",
     "right",
     "up"
   ],
-  "visibleBoundsY": [
-    51,
+  "feet": [
+    64,
     127
   ],
-  "worldVisibleHeight": 2.2,
-  "baseY": 0,
+  "animations": {
+    "idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1
+    },
+    "walk": {
+      "start": 1,
+      "count": 7,
+      "fps": 9
+    },
+    "run": {
+      "start": 8,
+      "count": 7,
+      "fps": 14
+    }
+  },
+  "worldVisibleHeightNominal": 2.2,
   "animationsComplete": false,
-  "notes": "Same VR12.0.2 pixels, localized nearest-neighbor geometric adjustment: head region 25 to 27 rows, max width 29 to 31; torso region 17 to 16, legs region 22 to 21. Collar unchanged and bottom nine rows byte-identical in all four cells. No new art, no interpolation, no world scale change. Visual review pending."
+  "notes": "4 original idle cells, 56 new motion frames, newly generated bodies with approved master head reused, side-run head rotated; front/back run pose and body consistency pending approval. Combat and jutsu art still static as in VR12.0.3."
 }

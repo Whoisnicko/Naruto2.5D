@@ -1,0 +1,1 @@
+export const NARUTO_B=Object.freeze({file:'naruto-b-vr84.png',w:32,h:48,cols:10,rows:4,animations:{idle:{frames:[0],fps:1},walk:{frames:[1,2,3,2],fps:8},run:{frames:[4,5,6,7,8,9],fps:12}},directions:['down','left','right','up'],footAnchor:[16,47],worldHeight:2});

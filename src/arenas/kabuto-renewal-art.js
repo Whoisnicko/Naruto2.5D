@@ -1,0 +1,23 @@
+import {createKabutoOutpost} from './kabuto-outpost-scene.js';
+import {KABUTO_OUTPOST as A} from './kabuto-outpost-data.js';
+function seeded(s){return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+function art(kind){const c=document.createElement('canvas');c.width=c.height=kind==='floor'?512:128;const g=c.getContext('2d');if(!g)throw Error('Canvas unavailable');const n=c.width,R=seeded(807);g.imageSmoothingEnabled=false;
+ if(kind==='floor'){g.fillStyle='#36443f';g.fillRect(0,0,n,n);const palette=['#67756a','#647167','#6e7a6e','#59685f','#717c70','#606e64'];for(let row=0;row<16;row++)for(let col=-1;col<16;col++){const x=col*32+(row%2)*16,y=row*32;g.fillStyle=palette[Math.floor(R()*palette.length)];g.fillRect(x+1,y+1,30,30);g.fillStyle='#859083';g.fillRect(x+2,y+2,27,1);g.fillStyle='#4b5b50';g.fillRect(x+2,y+29,28,2);for(let i=0;i<6;i++){g.fillStyle=i%2?'#758175':'#55665d';g.fillRect(x+3+Math.floor(R()*24),y+4+Math.floor(R()*23),1+Math.floor(R()*4),1);}if(R()<.22){g.fillStyle='#46574e';let k=x+8+Math.floor(R()*14);for(let j=0;j<18;j++){g.fillRect(k,y+j,1,2);k+=Math.floor(R()*3)-1;}}}g.strokeStyle='#8d9983';g.lineWidth=2;g.strokeRect(12,12,488,488);g.strokeStyle='#45594f';g.strokeRect(17,17,478,478);}
+ else{const colors=kind==='wood'?['#786a52','#685a45','#8c795a']:['#77857b','#68776e','#879187'];g.fillStyle=colors[1];g.fillRect(0,0,n,n);for(let y=0;y<n;y+=16){for(let x=-16;x<n;x+=32){const xx=x+(y/16%2)*16;g.fillStyle=colors[Math.floor(R()*3)];g.fillRect(xx+1,y+1,30,14);g.fillStyle=colors[2];g.fillRect(xx+2,y+2,27,1);g.fillStyle=colors[1];g.fillRect(xx+3,y+13,26,1);}}}
+ return c;}
+export async function createKabutoRenewal({THREE,scene}){
+ const base=await createKabutoOutpost({THREE,scene}),group=base.group,failures=[...base.failures],maps={};
+ for(const key of ['floor','stone','wood'])try{const t=new THREE.CanvasTexture(art(key));t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.anisotropy=4;maps[key]=t;}catch{failures.push(key);}
+ // Keep exact original spatial layout. Refine surface treatment and add perimeter silhouettes.
+ for(const m of group.children){if(!m.isMesh||!m.material||m.material.transparent)continue;const mat=m.material;if(m.geometry.type==='PlaneGeometry'&&mat.map&&maps.floor){mat.map=maps.floor;mat.color.set('#dedfd1');mat.needsUpdate=true;}else if(m.isInstancedMesh&&m.name==='architecture'&&maps.stone){mat.map=maps.stone;mat.color.lerp(new THREE.Color('#a9b3a4'),.38);mat.needsUpdate=true;}else if(m.isInstancedMesh&&m.name==='prop'&&mat.color.getHexString()===new THREE.Color(A.palette.wood).getHexString()&&maps.wood){mat.map=maps.wood;mat.color.set('#c2b6a0');mat.needsUpdate=true;}}
+ const batch=new Map(),materials={stone:'#78847a',edge:'#a2ae9e',dark:'#344b47',metal:'#849b94',glass:'#548f86',glow:'#a7d4b1',cloth:'#a3b3a1'};
+ const add=(kind,geo,x,y,z,w,h,d)=>{const key=kind+':'+geo;if(!batch.has(key))batch.set(key,{kind,geo,items:[]});batch.get(key).items.push({x,y,z,w,h,d});};
+ // Cylindrical columns, medical canisters and curved silhouettes at the perimeter only.
+ for(const x of [-15.9,15.9])for(const z of [-15,-7.7,7.7,15]){add('dark','cyl',x,.18,z,1.02,.36,1.02);add('stone','cyl',x,1.31,z,.68,2.2,.68);add('edge','cyl',x,2.49,z,.96,.22,.96);}
+ for(const x of [-12,-4,4,12]){const z=-15.4;add('dark','cyl',x,.16,z,1.28,.32,1.28);add('metal','cyl',x,.48,z,1.12,.32,1.12);add('glass','cyl',x,1.3,z,.88,1.36,.88);add('glow','cyl',x,1.32,z,.38,1.02,.38);add('metal','cyl',x,2.02,z,1.14,.22,1.14);add('dark','cyl',x,2.16,z,.62,.14,.62);}
+ for(const {x,z} of A.tables){add('cloth','box',x,1.15,z+.15,1.15,.12,1.05);add('cloth','box',x-.56,.94,z+.15,.08,.35,1.05);}
+ for(const {x,z} of A.cabinets)for(let i=0;i<4;i++){add(i%2?'glass':'glow','cyl',x-.42+i*.28,2.33,z,.12,.23,.12);add('dark','cyl',x-.42+i*.28,2.48,z,.13,.08,.13);}
+ const matrix=new THREE.Matrix4(),v=new THREE.Vector3(),s=new THREE.Vector3(),q=new THREE.Quaternion();let added=0;
+ for(const {kind,geo,items} of batch.values()){const shape=geo==='cyl'?new THREE.CylinderGeometry(.5,.5,1,10):new THREE.BoxGeometry(1,1,1),mat=new THREE.MeshStandardMaterial({color:materials[kind],roughness:.9,...(kind==='glow'?{emissive:'#648e79',emissiveIntensity:.35}:{})});const mesh=new THREE.InstancedMesh(shape,mat,items.length);for(const [i,b] of items.entries()){v.set(b.x,b.y,b.z);s.set(b.w,b.h,b.d);matrix.compose(v,q,s);mesh.setMatrixAt(i,matrix);}mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);added+=items.length;}
+ return {...base,failures,instanceCount:base.instanceCount+added,added};
+}

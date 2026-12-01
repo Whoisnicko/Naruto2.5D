@@ -1,0 +1,5 @@
+# VR.5 — Exact Style Match pilot
+The user rejected VR.4 as distant from the canonical reference. Uses the supplied 683×156 image, not geometric SVG approximations. Native RGB cutouts with manually masked transparency, 384×330 atlas. Floor patch rectified and repeated; wall patches tiled. Source is cropped, so occluded portions and the tank/portal edges are incomplete. Reconstructed rear wall and low side walls preserve 34×34 dimensions and 12-unit combat radius. Actual independent objects and 3D geometry, not a flattened background. Original sprites retained. Preview walkable, no combat. Original/VR2/VR4/VR5, optional rear focus, elapsed-time FPS estimate. Atlas failure leaves original arena. Browser and artistic acceptance pending. No production changes.
+GitHub https://github.com/Whoisnicko/Naruto2.5D/tree/art/kabuto-pilot
+Preview https://art-kabuto-pilot.naruto2-5d.pages.dev/kabuto-style-match-vr5.html?v=vr5
+Drive atlas https://drive.google.com/file/d/1Cn6krxqVwrbjnY45KxcDr5u5cX0Tlr4q/view

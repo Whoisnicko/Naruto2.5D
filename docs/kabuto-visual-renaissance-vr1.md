@@ -1,0 +1,5 @@
+# VR.1 — Kabuto Visual Renaissance
+Pilot only, branch art/kabuto-pilot, based on production 48dd393d2bf846f769f740a7eb89dcd861f5b67d. Original arena layout and code untouched; new wrapper uses original constructor and replaces floor/stone/wood surface materials with native pixel textures, adds batched cylinders/medical canisters/columns and cloth details outside combat radius. Original and renewed worlds toggle in same camera. Naruto B is independently drawn native 32x48 pixel art, 17-color palette, 4 directions, idle 4/walk 6/run 6/attack 5. Original Naruto and Kabuto shown alongside. Not a recreation of concept art. No gameplay or production changes. Preview page kabuto-renewal.html. Browser rendering and FPS not validated; inspect with close and overview camera.
+Expected branch URL https://art-kabuto-pilot.naruto2-5d.pages.dev/kabuto-renewal.html?v=vr1 (verify Cloudflare check before sharing).
+GitHub https://github.com/Whoisnicko/Naruto2.5D/tree/art/kabuto-pilot
+Production https://naruto2-5d.pages.dev/

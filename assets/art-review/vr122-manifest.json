@@ -1,13 +1,16 @@
 {
-  "version": "VR12.2-art-candidate",
-  "atlas": "naruto-vr122-combat-candidate.png",
+  "version": "VR12.2.1",
+  "atlasSources": [
+    "naruto-vr1213-locomotion.png",
+    "art-review/naruto-vr122-combat-candidate.png"
+  ],
+  "runtimeGrid": [
+    21,
+    4
+  ],
   "cell": [
     128,
     128
-  ],
-  "grid": [
-    6,
-    4
   ],
   "directions": [
     "down",
@@ -15,13 +18,23 @@
     "right",
     "up"
   ],
-  "columns": [
-    "guard",
-    "windup",
-    "punch",
-    "return",
-    "kick",
-    "recovery"
+  "locomotionColumns": [
+    0,
+    14
   ],
-  "approved": false
+  "combatColumns": {
+    "guard": 15,
+    "windup": 16,
+    "punch": 17,
+    "return": 18,
+    "kick": 19,
+    "recover": 20
+  },
+  "combo": [
+    "punch",
+    "kick",
+    "punch reused as finisher"
+  ],
+  "animationsComplete": false,
+  "approvedArt": true
 }

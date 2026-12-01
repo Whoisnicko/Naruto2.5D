@@ -1,5 +1,5 @@
-import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr120master';
-import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr120master';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1201';
+import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr1201';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';

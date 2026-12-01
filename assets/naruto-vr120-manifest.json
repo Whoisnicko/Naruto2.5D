@@ -1,6 +1,5 @@
 {
-  "version": "VR12.0-model-pilot",
-  "source": "approved board VR12.0",
+  "version": "VR12.0.1",
   "cell": [
     128,
     128
@@ -17,15 +16,10 @@
   ],
   "feet": [
     64,
-    112
+    127
   ],
-  "mirrored": [
-    "left"
-  ],
+  "worldVisibleHeight": 2.2,
+  "baseY": 0,
   "animationsComplete": false,
-  "sourceResolution": [
-    1536,
-    1024
-  ],
-  "notes": "Static model proof only; normal movement and attack logic remains but animation is not represented. Kyubi and other characters unchanged; old FX atlas used only for effects. No production merge."
+  "notes": "Same exact body pixels as VR12.0, shifted down 15 pixels in every cell; world scale adjusted uniformly from 2.4 to 2.2 visible nominal units. No cropping or anatomical redrawing."
 }

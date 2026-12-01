@@ -1,0 +1,5 @@
+# VR.9.1 — Pixel-art detail pass
+VR.9 playtest: running 9/10, weight, knee flexion, lateral sprint and unchanged rest approved; front/back running remains explicitly unresolved. User requests additional visual detail comparable to approved Kabuto. Only Naruto RGB pixels modified: curated material ramps, hand-placed hair highlights/shadows, tiny forehead-plate emblem and bevel, cheek marks and eyes, garment seams and shading. 60 cells, 480×192 atlas, 32×48 per cell; every alpha value and transparent pixel identical to VR.9, thus same silhouettes and placement. Head features track exact source-head translations. 33,449 RGB pixels changed; no pose, geometry, speed, camera, physics, timing or Kabuto changes. Front/back running issue intentionally remains open. Comparison VR9.1/VR9/classic. Raster and syntax verified; actual in-browser visual acceptance pending. No production changes.
+Preview https://art-kabuto-pilot.naruto2-5d.pages.dev/kabuto-art-detail-vr91.html?v=vr91
+Atlas https://drive.google.com/file/d/1yDN6fYs4bkF0I9S2Udrp59Z5khdG37xt/view
+GitHub https://github.com/Whoisnicko/Naruto2.5D/tree/art/kabuto-pilot

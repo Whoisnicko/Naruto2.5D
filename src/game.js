@@ -573,10 +573,11 @@ function beginRasengan(k,s){
  const target=combatTargets().filter(e=>e.hp>0&&dist(p,e)<=spec.minDistance+spec.contact&&(dist(p,e)<1.5||(e.x-p.x)*v.x+(e.z-p.z)*v.z>dist(p,e)*.65)&&clearRasPath(p,e)).sort((a,b)=>dist(p,a)-dist(p,b))[0];
  if(target){const d=directionToward(target.x-p.x,target.z-p.z,v.x,v.z);p.dirX=d.x;p.dirZ=d.z;}
  p.chakra-=s.cost;cd[k]=s.cd;
- p.pending={k,s,remaining:s.windup,combo:0,ras:true,phase:'charge',held:0,q:0,scale:1};
+ p.pending={k,s,remaining:s.windup,combo:0,ras:true,phase:'charge',held:0,q:0,scale:1,targetRef:target||null};
  p.anim={k,left:s.duration,total:s.duration,windup:s.windup,rasPose:0,kyubi:s.kyubi};p.motion=false;p.sprinting=false;audio.play('charge');return true;
 }
-function cancelRasengan(){if(!p.pending?.ras)return false;p.pending=null;p.anim=null;p.motion=false;p.sprinting=false;return true;}
+function rasAssistantSmoke(a){if(!a?.assistant)return;const {x,z}=a.assistant;effects.push({x,z,life:.45,max:.45,r:1.35,col:C.orange,type:'clone'});a.assistant=null;}
+function cancelRasengan(){if(!p.pending?.ras)return false;rasAssistantSmoke(p.pending);p.pending=null;p.anim=null;p.motion=false;p.sprinting=false;return true;}
 function finishRasengan(a,target=null){
  const spec=COMBAT.rasengan[a.k],giant=a.k==='g',v={x:a.dx,z:a.dz};
  if(target===boss&&boss?.id==='sasuke'&&boss.independent&&boss.intent?.clash&&dist(p,boss)<=VALLEY_RULES.clashDistance&&((p.x-boss.intent.x)*boss.intent.dx+(p.z-boss.intent.z)*boss.intent.dz)>=-.5){const b=boss,intent=b.intent,outcome=valleyClashOutcome(a.q,kyubiActive(),b.phase),x=(p.x+b.x)/2,z=(p.z+b.z)/2;b.clashes++;b.intent=null;b.anim=null;b.air=0;b.cooldowns[intent.id]=intent.cooldown;b.attack=VALLEY_RULES.clashRecovery;p.pending=null;p.anim={k:a.k,left:.6,total:.6,rasRecovery:true,rasPose:4};p.invuln=Math.max(p.invuln||0,.7);if(outcome==='loss'){if(!immortalActive())p.hp=Math.max(1,p.hp-14);chargeKyubi(20);}const impact=outcome==='win'?Math.round(a.s.damage*(1+a.q)*1.4):outcome==='draw'?Math.round(a.s.damage*.65):0;if(impact)hurt(b,impact,p,{...a.s,interruptMedical:true},false);if(mistScene||valleyFinal())return;move(p,-v.x*1.4,-v.z*1.4);move(b,v.x*1.4,v.z*1.4);effects.push({x,z,type:'storm',r:5,life:.9,max:.9,col:rgb('c1b7f2')},{x,z,type:'rasengan',reference:true,kyubi:kyubiActive(),dx:v.x,dz:v.z,scale:a.scale,giant,contact:true,life:.85,max:.85,r:4,col:C.blue});feedback.impact(.30,.09);audio.play('rasengan');audio.play('heavy');msg('RASENGAN vs CHIDORI · '+outcome.toUpperCase(),3);return;}
@@ -588,7 +589,7 @@ function finishRasengan(a,target=null){
  if(!target)return;
  if(a.s.kyubi&&kyubiActive()&&a.q>=COMBAT.kyubiRasenganBlast.fullCharge){finishKyubiBlast(a,target,center,spec,giant);return;}
  const near=rasenganSplash(p,combatTargets(),target,center,spec,a.scale,clearRasPath);
- const skill={...a.s,damage:Math.round(a.s.damage*(1+spec.bonusDamage*a.q)),shake:a.s.shake*(1+a.q*.3),freeze:a.s.freeze*(1+a.q*.2)};
+ const skill={...a.s,damage:Math.round(a.s.damage*(1+spec.bonusDamage*a.q)),shake:a.s.shake*(1+a.q*.55),freeze:a.s.freeze*(1+a.q*.35)};
  for(const e of near){hurt(e,skill.damage,p,skill,true);if(!p.anim)break;}
 }
 function finishKyubiBlast(a,target,center,spec,giant){
@@ -616,7 +617,10 @@ function tickRasengan(dt,dx,dz){
   a.q=Math.min(a.q,p.chakra/spec.extraCost);a.scale=1+(spec.maxScale-1)*a.q;
   if(dx||dz){const v=directionToward(dx,dz);p.dirX=v.x;p.dirZ=v.z;}
   p.anim.rasPose=a.held<a.s.windup*.5?0:a.held<a.s.windup?1:2;
+  if(a.k===' '&&!a.s.kyubi&&a.held>=a.s.windup*.5&&!a.assistant&&!a.assistantTried){a.assistantTried=true;const v=directionToward(p.dirX,p.dirZ);const options=[{x:p.x+v.x*.65-v.z*.8,z:p.z+v.z*.65+v.x*.8},{x:p.x+v.x*.65+v.z*.8,z:p.z+v.z*.65-v.x*.8}];const at=options.find(o=>!blocked(o.x,o.z)&&clearRasPath(p,o)&&(!boss||dist(o,activeArena)<=activeArena.r-.45));if(at){a.assistant={...at,character:'naruto',hp:1,maxHP:1,dirX:-v.x,dirZ:-v.z,motion:false,anim:{k:' ',left:1,total:1,rasPose:1}};effects.push({...at,life:.45,max:.45,r:1.35,col:C.orange,type:'clone'});}}
+  if(a.assistant){const v=directionToward(p.x+p.dirX*.3-a.assistant.x,p.z+p.dirZ*.3-a.assistant.z);a.assistant.dirX=v.x;a.assistant.dirZ=v.z;a.assistant.anim.rasPose=1+Math.floor(a.held*8)%2;}
   if(a.held+1e-6<a.s.windup||(keys.has(a.k)&&a.held+1e-6<spec.maxCharge))return;
+  rasAssistantSmoke(a);
   p.chakra=Math.max(0,p.chakra-spec.extraCost*a.q);cd[a.k]=a.s.cd;
   const v=directionToward(p.dirX,p.dirZ);a.dir=v;a.dx=v.x;a.dz=v.z;a.phase='carry';a.remainingDistance=spec.minDistance+(spec.maxDistance-spec.minDistance)*a.q;a.elapsed=0;p.anim.rasPose=3;audio.play('dash');
  }
@@ -646,7 +650,7 @@ function resolveAttack(a){
   projectiles.push({x:p.x,z:p.z,dx:dir.x,dz:dir.z,life:k==='f'?1:.65,speed:k==='f'?14:18,kind:k==='f'?'wind':'kunai',damage:s.damage,skill:s,kyubi:s.kyubi,pierce:k==='f',hits:new Set()});audio.play(k==='f'?'rasengan':'shuriken');
  }else if(k==='l'){
   const count=shadowCloneLimit(bonus);clones=clones.filter(c=>c.hp>0&&c.life>0).slice(-count);for(const at of cloneSpawnPoints(p,clones.length,count,blocked,clones)){clones.push({...at,life:COMBAT.clone.duration+bonus.cloneDuration,kyubi:!!s.kyubi,hp:COMBAT.clone.hp,maxHP:COMBAT.clone.hp,hit:0,walk:0,dirX:p.dirX,dirZ:p.dirZ});effects.push({...at,life:.55,max:.55,r:1.35,col:C.orange,type:'clone',kyubi:s.kyubi});}
-  effects.push({x:p.x,z:p.z,life:.55,max:.55,r:2,col:C.orange,type:'clone',kyubi:s.kyubi});msg('Kage Bunshin no Jutsu!');audio.play('clone');
+  msg('Kage Bunshin no Jutsu!');audio.play('clone');
  }else{
   if(k===' '||k==='g'){
    const target=near[0];const v=directionToward(target?target.x-p.x:p.dirX,target?target.z-p.z:p.dirZ);p.dirX=v.x;p.dirZ=v.z;
@@ -812,6 +816,7 @@ function update(dt){
   const e=cloneTarget(c,combatTargets(),clearRasPath);
   if(e){const d=dist(c,e);if(d>1.1){c.motion=true;const v=directionToward(e.x-c.x,e.z-c.z);c.dirX=v.x;c.dirZ=v.z;move(c,v.x*5*dt,v.z*5*dt);c.walk+=dt*10;}else if(c.hit<=0&&clearRasPath(c,e)){if(!(e===boss&&e.id==='sasuke'&&e.independent&&e.phase>=2))e.mark=COMBAT.clone.markDuration;hurt(e,Math.round((COMBAT.clone.damage+bonus.clone)*(c.kyubi?COMBAT.kyubi.technique:1)),c,{...COMBAT.skills.j,knock:COMBAT.clone.knock,freeze:.018,shake:.018});c.hit=.65;c.anim={k:'j',left:.3,total:.3};}}
  }
+ for(const c of clones)if(c.life<=0&&c.hp>0)effects.push({x:c.x,z:c.z,life:.45,max:.45,r:1.35,col:C.orange,type:'clone',kyubi:c.kyubi});
  clones=clones.filter(c=>c.life>0&&c.hp>0);
  if(mistScene)return;
  const valleyFragments=[];for(const a of projectiles){if(mistScene||valleyFinal()||mentorLesson())return;
@@ -905,7 +910,7 @@ function render(dt,animDt=dt){
     if(kind==='enemy'){box(a.x,2.08,a.z,.7,.07,.07,rgb('543f3c'));box(a.x-((a.maxHP||70)-a.hp)/(a.maxHP||70)*.35,2.09,a.z,.7*a.hp/(a.maxHP||70),.08,.08,rgb('e46b51'));if(a.guard)ring(a.x,.06,a.z,.76,.10,rgb('e4c16c'),16);if(a.mark>0)ring(a.x,.065,a.z,.9,.09,rgb('6ee8ff'),16);if(a.intent){const role=roleFor(a);if(a.intent.mode==='ranged'||a.role==='thrower'&&a.intent.mode!=='melee')limb([a.x,.045,a.z],[a.intent.x,.045,a.intent.z],.055,role.color,4);else ring(a.x,.045,a.z,role.radius,.085,role.color,24);}}
     if(kind==='clone'){box(a.x,2.03,a.z,.55,.045,.06,rgb('405566'));box(a.x-((a.maxHP||COMBAT.clone.hp)-a.hp)/(a.maxHP||COMBAT.clone.hp)*.275,2.04,a.z,.55*a.hp/(a.maxHP||COMBAT.clone.hp),.05,.06,C.blue);}if(kind==='npc'&&!a.ally&&(quest!==3||!campaign.completed&&bossProgress.defeated.length===2)){let y=2.5+Math.sin(t*3)*.12;cone(a.x,y,a.z,.19,.26,rgb('ffd162'),4);cone(a.x,y-.26,a.z,.01,.26,rgb('ffd162'),4,.19)}
   }}
-  if(isolated&&activeArena===va&&!sasukePresentation?.active){for(let i=0;i<16;i++){const x=va.x-5.6+i*.73,y=8.2-((t*4+i*1.21)%8);box(x,y,va.z-16.58,.18,1.15,.07,rgb(i%3?'c5e5e5':'92c7d2'));}for(let i=0;i<14;i++){const x=va.x-5.8+i*.9,z=va.z-15.9+Math.sin(t*2+i)*.3;ring(x,.065,z,.38+(i%3)*.16,.045,rgb('c5e4df'),12);}for(let i=0;i<10;i++){const a=i*2.39996,r=3+i*.9;ring(va.x+Math.cos(a)*r,.061,va.z+Math.sin(a)*r,.55+.15*Math.sin(t*3+i),.035,rgb('83b6bf'),14);}}actor(p,'player');if(isolated){for(const c of clones)actor(c,'clone');}else if(interior){if(roomNPC)actor(roomNPC,roomNPC.kind);ring(interior.x,.05,interior.z+4,.6,.06,rgb('e6bd76'),16);}else{if(dist(p,DATA.npc)<35)actor(DATA.npc,'npc');for(const n of liveNPCs)if(dist(p,n)<30){actor(n,n.kind);if(dist(p,n)<12){const y=2.6+Math.sin(t*3)*.1;box(n.x,y,n.z,.15,.26,.15,rgb('e9bf73'));}}for(const e of activeEnemies())if(e.hp>0&&dist(p,e)<35)actor(e,'enemy');for(const c of clones)actor(c,'clone');for(const room of INTERIORS)if(dist(p,room.door)<16)ring(room.door.x,.045,room.door.z,.55,.06,rgb('82d6d0'),16);if(worldEvent?.type==='cache'&&dist(p,worldEvent)<24){box(worldEvent.x,0,worldEvent.z,.85,.5,.65,rgb('9d7d52'));ring(worldEvent.x,.055,worldEvent.z,.9,.06,rgb('eac17d'),20);}}
+  if(isolated&&activeArena===va&&!sasukePresentation?.active){for(let i=0;i<16;i++){const x=va.x-5.6+i*.73,y=8.2-((t*4+i*1.21)%8);box(x,y,va.z-16.58,.18,1.15,.07,rgb(i%3?'c5e5e5':'92c7d2'));}for(let i=0;i<14;i++){const x=va.x-5.8+i*.9,z=va.z-15.9+Math.sin(t*2+i)*.3;ring(x,.065,z,.38+(i%3)*.16,.045,rgb('c5e4df'),12);}for(let i=0;i<10;i++){const a=i*2.39996,r=3+i*.9;ring(va.x+Math.cos(a)*r,.061,va.z+Math.sin(a)*r,.55+.15*Math.sin(t*3+i),.035,rgb('83b6bf'),14);}}actor(p,'player');if(p.pending?.assistant)actor(p.pending.assistant,'clone');if(isolated){for(const c of clones)actor(c,'clone');}else if(interior){if(roomNPC)actor(roomNPC,roomNPC.kind);ring(interior.x,.05,interior.z+4,.6,.06,rgb('e6bd76'),16);}else{if(dist(p,DATA.npc)<35)actor(DATA.npc,'npc');for(const n of liveNPCs)if(dist(p,n)<30){actor(n,n.kind);if(dist(p,n)<12){const y=2.6+Math.sin(t*3)*.1;box(n.x,y,n.z,.15,.26,.15,rgb('e9bf73'));}}for(const e of activeEnemies())if(e.hp>0&&dist(p,e)<35)actor(e,'enemy');for(const c of clones)actor(c,'clone');for(const room of INTERIORS)if(dist(p,room.door)<16)ring(room.door.x,.045,room.door.z,.55,.06,rgb('82d6d0'),16);if(worldEvent?.type==='cache'&&dist(p,worldEvent)<24){box(worldEvent.x,0,worldEvent.z,.85,.5,.65,rgb('9d7d52'));ring(worldEvent.x,.055,worldEvent.z,.9,.06,rgb('eac17d'),20);}}
   if(!isolated)for(const c of CHESTS)if(dist(p,c)<28){const opened=world.opened.includes(c.id),wood=rgb(c.type==='rare'?'496a86':c.type==='locked'?'655078':c.type==='trap'?'79534b':'94623e'),trim=rgb(c.type==='rare'||c.type==='locked'?'e3bd70':'b89665');box(c.x,0,c.z,1.05,.46,.75,wood);for(const x of [-.36,.36])box(c.x+x,.025,c.z,.1,.47,.78,trim);if(opened){const f=Math.min(1,Math.max(0,(t-(chestOpenAt.get(c.id)??-100))/.35)),angle=f*Math.PI*.54,frontZ=c.z-.37+.75*Math.cos(angle),frontY=.48+.75*Math.sin(angle);box(c.x,.46,c.z,.76,.03,.51,C.dark);quad([c.x-.54,.48,c.z-.37],[c.x+.54,.48,c.z-.37],[c.x+.54,frontY,frontZ],[c.x-.54,frontY,frontZ],wood);for(const x of [-.37,.37])limb([c.x+x,.49,c.z-.37],[c.x+x,frontY+.01,frontZ],.045,trim,4);}else{box(c.x,.46,c.z,1.12,.18,.81,wood);box(c.x,.27,c.z+.395,.19,.25,.07,trim);box(c.x,.35,c.z+.439,.07,.09,.02,C.dark);if(dist(p,c)<5)box(c.x,1.05+Math.sin(t*3)*.07,c.z,.13,.18,.13,trim);}}
   if(!isolated&&!interior&&!boss&&!mistScene&&bossProgress.mistStage<4&&dist(p,ARENA)<32){ring(ARENA.x,.045,ARENA.z,2.2,.12,rgb('e7a6dc'),32);box(ARENA.x,3.45+Math.sin(t*3)*.16,ARENA.z,.26,.42,.26,rgb('e7a6dc'));for(const a of mistSentinels)if(a.kind==='zabuza'||bossProgress.mistStage<3)actor(a,a.kind);}
   if(!isolated&&!interior&&!boss&&!mistScene)for(const a of worldBossSentinels)if(!bossProgress.worldDefeated.includes(a.kind)&&worldBossEligible(a.kind,bossProgress)&&dist(p,a)<32){actor(a,a.kind);const col=rgb(a.spec.marker?.slice(1)||'92f1c1');ring(a.x,.045,a.z,2,.1,col,32);box(a.x,3.2,a.z,.24,.4,.24,col);}

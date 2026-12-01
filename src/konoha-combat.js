@@ -1,4 +1,4 @@
-import {RAS_FORM,assistantPosition,makeRasAssistant,updateRasAssistant,rasChargeSide,rasVisualAge} from './ras-assistant.js?v=vr110';
+import {RAS_FORM,assistantPosition,makeRasAssistant,updateRasAssistant,rasChargeSide,rasVisualAge} from './ras-assistant.js?v=vr112';
 import {COMBAT,stepMotion,directionToward,chooseAttackTarget,canPayAction,payAction} from './combat-data.js';
 import {characterFor,characterSkill,skillLabel} from './character-data.js';
 import {prepareEnemy,tickEnemy,damageModifier,roleFor} from './enemy-ai.js';

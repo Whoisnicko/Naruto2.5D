@@ -1,5 +1,5 @@
-import {RAS_FORM,rasOrb,rasOrbSize} from './ras-assistant.js?v=vr110';
-import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr110';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr112';
+import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr112';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
@@ -48,8 +48,9 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  const shadowGeo=new THREE.PlaneGeometry(1.1,.86),shadowMat=new THREE.MeshBasicMaterial({map:makeShadowTexture(),transparent:true,depthWrite:false,alphaTest:.03,polygonOffset:true,polygonOffsetFactor:-1});
  const active=new Map(),free={jiraiya:[],jiraiyaSage:[],player:[],npc:[],enemy:[],thrower:[],guard:[],clone:[],sakura:[],teuchi:[],tenten:[],iruka:[],kabuto:[],zabuza:[],haku:[],shikamaru:[],sasuke:[],lee:[],neji:[],gaara:[],shukaku:[],orochimaru:[],whiteSerpent:[],kimimaro:[],kimiMarked:[],kimiCursed:[],sasukeSharingan:[],sasukeMarked:[],sasukeCursed:[],sasukeInjured:[]},trails=[],fxPool=[];
  // Approved VR10.3 atlas: separate sprite texture source, never mutate native actor atlases.
- let approvedMap=null;const nativeApproved={};loadApprovedActors((key,c)=>{if(key==='special')approvedMap=texture(c);else nativeApproved[key]=texture(c);});
- const approvedFX=[];let approvedUsed=0;
+ let approvedMap=null,rasVfxMap=null;const nativeApproved={};loadApprovedActors((key,c)=>{if(key==='special')approvedMap=texture(c);else if(key==='rasVfx')rasVfxMap=texture(c);else nativeApproved[key]=texture(c);});
+ const approvedFX=[],windFX=[];let approvedUsed=0,windUsed=0;
+ function windEffect(row,index,x,y,z,size,opacity=1){if(!rasVfxMap||windUsed>=12)return false;let f=windFX[windUsed];if(!f){f=sprite(rasVfxMap,16,2,size,size,false);f.material.depthWrite=false;f.obj.renderOrder=6;scene.add(f.obj);windFX[windUsed]=f;}windUsed++;setFrame(f,index,row);f.obj.position.set(x,y,z);f.obj.scale.set(size,size,1);f.material.opacity=opacity;f.obj.visible=true;return true;}
  function approvedEffect(index,x,y,z,size,opacity=1){if(!approvedMap||approvedUsed>=24)return false;let f=approvedFX[approvedUsed];if(!f){f=sprite(approvedMap,16,10,size,size,false);f.material.depthWrite=false;f.obj.renderOrder=6;scene.add(f.obj);approvedFX[approvedUsed]=f;}approvedUsed++;setFrame(f,index%16,Math.floor(index/16));f.obj.position.set(x,y,z);f.obj.scale.set(size,size,1);f.material.opacity=opacity;f.obj.visible=true;return true;}
  function approvedIndex(a,row,clock){const base=row*33,m=a.anim,progress=m?clamp(1-m.left/Math.max(.001,m.total),0,.999):0;if(a.rasAssistant)return 139+Math.floor(clock*9)%3;if(m?.k==='l')return 132+Math.min(3,Math.floor(progress*4));if(Number.isInteger(m?.rasPose)){if(m.rasPose<=2)return m.rasPose===0?133:136+Math.floor(clock*9)%3;if(m.rasPose===3)return base+7+Math.floor(clock*15)%8;return base+15+12+Math.min(5,Math.floor(progress*6));}if(m?.k==='j')return base+15+((m.combo||1)-1)*6+Math.min(5,Math.floor(progress*6));if(m)return null;if(a.hit>0||a.guarding||a.charging||a.fallen)return null;return a.motion?base+(a.sprinting?7+Math.floor(clock*16)%8:1+Math.floor(clock*10)%6):base;}
  const worldMeshes=[];let warmIndex=0;const warmKinds=['jiraiya','jiraiyaSage','zabuza','haku','npc','sasuke','kabuto','shukaku','orochimaru','whiteSerpent','kimimaro','kimiMarked','kimiCursed','sasukeSharingan','sasukeMarked','sasukeCursed','sasukeInjured'];
@@ -103,7 +104,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  }
  function getFX(i){if(!fxPool[i]){const f=sprite(maps.fx,FX_COLS,FX_ROWS.length,2,2,false);f.material.depthWrite=false;scene.add(f.obj);fxPool[i]=f;}return fxPool[i];}
  function effects(list,clones,projectiles,t,dt,quality,player,boss=null){
-  drawTrails(dt);rasPool.begin();approvedUsed=0;for(const f of approvedFX)f.obj.visible=false;let kn=0,n=0,limit=quality===1?48:quality===.75?32:20;
+  drawTrails(dt);rasPool.begin();approvedUsed=windUsed=0;for(const f of [...approvedFX,...windFX])f.obj.visible=false;let kn=0,n=0,limit=quality===1?48:quality===.75?32:20;
   function add(type,x,y,z,size,col,alpha=1,rotation=0,red=false){
    if(n>=limit)return;const f=getFX(n++),row=FX_ROWS.indexOf(type);if(row<0)return;
    setFrame(f,clamp(col,0,7),row);f.obj.position.set(x,y,z);f.obj.scale.set(size,size,1);f.obj.visible=true;f.material.opacity=clamp(alpha,0,1);f.material.rotation=rotation;f.material.color.setHex(red?0xff473c:0xffffff);
@@ -131,7 +132,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   if(player?.character==='naruto'&&pending?.ras&&player.anim){
    const carrying=pending.phase==='carry',spec=COMBAT.rasengan[pending.k],q=pending.q||0,dir=direction(player.dirX,player.dirZ),hand=rasenganHand(dir,player.anim.rasPose||0),size=spec.size*(rasenganVisualKyubi(player,pending.s)?1.2:.74)*(pending.scale||1)*(carrying?1:Math.min(1,.38+.62*pending.held/pending.s.windup)),f=Math.floor(t*(carrying?30:24))%12,ang=Math.atan2(-player.dirZ*.64,player.dirX);
    const normal=pending.k===' '&&!pending.s.kyubi,orb=normal?rasOrb(player,{x:player.dirX,z:player.dirZ},pending.rasSide,carrying):{x:player.x+(carrying?player.dirX*.85:hand.x),z:player.z+(carrying?player.dirZ*.85:hand.z),y:hand.y};const {x,y,z}=orb;
-   if(normal&&!carrying&&pending.held<RAS_FORM.sealAge){}else if(normal&&approvedEffect(147+Math.floor(t*15)%5,x,y,z,rasOrbSize(spec,q,pending.held,carrying))){}else if(rasMap){const purple=rasenganVisualKyubi(player,pending.s);ras(0,f,x,y,z,size,1,0,purple);ras(3,f,x,y,z,size*1.34,.94,0,purple);if(quality>=.75){ras(4,(f+4)%12,x,y,z,size*1.1,.8,0,purple);}if(carrying)ras(5,f,x-player.dirX*1.2,y,z-player.dirZ*1.2,size*1.5,.8,ang,purple);else if(quality===1)ras(2,f,player.x,.15,player.z,size*1.15,.6,0,purple);}
+   if(normal&&!carrying&&pending.held<RAS_FORM.sealAge){}else if(normal&&(windEffect(0,orbFrame(t),x,y,z,rasOrbSize(spec,q,pending.held,carrying))||approvedEffect(147+Math.floor(t*15)%5,x,y,z,rasOrbSize(spec,q,pending.held,carrying)))){}else if(rasMap){const purple=rasenganVisualKyubi(player,pending.s);ras(0,f,x,y,z,size,1,0,purple);ras(3,f,x,y,z,size*1.34,.94,0,purple);if(quality>=.75){ras(4,(f+4)%12,x,y,z,size*1.1,.8,0,purple);}if(carrying)ras(5,f,x-player.dirX*1.2,y,z-player.dirZ*1.2,size*1.5,.8,ang,purple);else if(quality===1)ras(2,f,player.x,.15,player.z,size*1.15,.6,0,purple);}
    else add(pending.k==='g'?'giant':'rasengan',x,y,z,size,Math.floor(t*24)%8,1);
   }
   // Priority: main effects and projectiles first, accents second. Shared pool remains capped.
@@ -142,7 +143,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   for(const a of fires){const big=a.kind==='valleyInferno',f=Math.floor(t*(big?28:24))%8,ang=Math.atan2(-a.dz*.64,a.dx);add(big?'infernoOrb':'infernoEmber',a.x,big?1.25:.83,a.z,big?4.6:1.3,f,1,ang);}
   for(const q of zones)add('infernoGround',q.x,.86,q.z,q.r*2.2,Math.floor(t*13+q.x*2+q.z*3)&7,Math.min(1,q.life/.8));
   for(const a of fires)if(a.kind==='valleyInferno'){const trail=a.trail||[],count=quality===1?5:quality===.75?3:2;for(let k=0;k<count;k++){const idx=trail.length-2-k*2;if(idx<0)break;const q=trail[idx],ang=Math.atan2(-(q.dz??a.dz)*.64,q.dx??a.dx),size=2.5*(1-k/(count+1));add('infernoTrail',q.x,.95+.12*Math.sin(t*17+k),q.z,size,(Math.floor(t*28)-k+8)%8,.9*(1-k/(count+1)),ang);}}
-  for(const e of list){if(e.type==='bossImpact')continue;const aq=clamp(1-e.life/e.max,0,.999);if(!e.kyubi&&e.type==='clone'&&approvedEffect(142+Math.floor(aq*5),e.x,1.05,e.z,2.8,1-aq*.35))continue;if(!e.kyubi&&e.reference&&e.type==='rasengan'&&approvedEffect(152+Math.floor(aq*3),e.x,1.15,e.z,3.5*(e.scale||1),1-aq*.5))continue;if(e.type==='infernoBurst'){const q=clamp(1-e.life/e.max,0,.999);add('infernoBurst',e.x,1.05,e.z,2.2+q*e.r*2.1,Math.floor(q*8),1-q*.65);continue;}
+  for(const e of list){if(e.type==='bossImpact')continue;const aq=clamp(1-e.life/e.max,0,.999);if(!e.kyubi&&e.type==='clone'&&approvedEffect(142+Math.floor(aq*5),e.x,1.05,e.z,2.8,1-aq*.35))continue;if(!e.kyubi&&e.reference&&e.type==='rasengan'&&(windEffect(1,windFrame(aq),e.x,1.15,e.z,windSize(e.scale,aq))||approvedEffect(152+Math.floor(aq*3),e.x,1.15,e.z,3.5*(e.scale||1),1-aq*.5)))continue;if(e.type==='infernoBurst'){const q=clamp(1-e.life/e.max,0,.999);add('infernoBurst',e.x,1.05,e.z,2.2+q*e.r*2.1,Math.floor(q*8),1-q*.65);continue;}
    if(e.reference&&rasMap&&(e.type==='rasengan'||e.type==='giant')){const q=clamp(1-e.life/e.max,0,.999),angle=Math.atan2(-e.dz*.64,e.dx),size=(e.giant?5.0:3.5)*(e.kyubi?1.2:.74)*(e.scale||1),contact=e.contact&&q<.18,f=Math.floor(clamp((q-.18)/.82,0,.999)*12);if(ras(contact?0:1,contact?Math.floor(t*32)%12:f,e.x,1.15,e.z,contact?size*.68:size,1-q*.55,contact?0:angle,!!e.kyubi)){if(quality>=.75){ras(contact?3:2,contact?Math.floor(t*32)%12:f,e.x,contact?1.15:.20,e.z,size*.95,.9*(1-q),0,!!e.kyubi);if(!contact)ras(4,f,e.x,1.15,e.z,size*1.15,.85*(1-q),0,!!e.kyubi);}continue;}}
    const q=clamp(1-e.life/e.max,0,.999),f=Math.floor(q*8),type=FX_ROWS.includes(e.type)?e.type:e.type==='heavy'?'slash':'hit';
    const large=['giant','storm','earth','cracks','wall'].includes(type),size=large?Math.min(5.8,Math.max(2.6,e.r*1.12)):type==='rasengan'?2.9:type==='clone'?2.8:type==='hit'?1.6:2.7;

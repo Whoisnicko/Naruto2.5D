@@ -1,0 +1,27 @@
+{
+  "version": "VR12.2.3-art-review",
+  "atlas": "naruto-vr1223-reactions-candidate.png",
+  "cell": [
+    128,
+    128
+  ],
+  "grid": [
+    5,
+    4
+  ],
+  "directionOrder": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "columns": [
+    "finisherReady",
+    "finisherStrike",
+    "hurt",
+    "fallen",
+    "recover"
+  ],
+  "combatScale": 0.95,
+  "approved": false
+}

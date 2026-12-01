@@ -1,0 +1,27 @@
+{
+  "version": "VR12.2-art-candidate",
+  "atlas": "naruto-vr122-combat-candidate.png",
+  "cell": [
+    128,
+    128
+  ],
+  "grid": [
+    6,
+    4
+  ],
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "columns": [
+    "guard",
+    "windup",
+    "punch",
+    "return",
+    "kick",
+    "recovery"
+  ],
+  "approved": false
+}

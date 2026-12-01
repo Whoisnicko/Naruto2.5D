@@ -1,4 +1,4 @@
-import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr108';
+import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr109';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';

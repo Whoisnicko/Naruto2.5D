@@ -1,4 +1,4 @@
-import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr107';
+import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr108';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
@@ -73,7 +73,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  function begin(){generation++;hero=null;}
  function show(a,kind,dt=0){
   let item=active.get(a);
-  if(item&&item.kind!==kind){if(item.approved)item.approved.obj.visible=false;item.obj.visible=item.shadow.visible=false;free[item.kind].push(item);active.delete(a);item=null;}
+  if(item&&item.kind!==kind){if(item.approvedLayers)for(const layer of Object.values(item.approvedLayers))layer.obj.visible=false;item.obj.visible=item.shadow.visible=false;free[item.kind].push(item);active.delete(a);item=null;}
   if(!item){item=free[kind].pop()||makeActor(kind);item.clock=0;item.trailAt=-99;item.lastAnim=null;item.pose={state:null,age:0,gait:0,brake:0,sx:1,sy:1};active.set(a,item);}
   item.seen=generation;item.clock+=dt;item.obj.visible=item.shadow.visible=true;
   const row=direction(a.dirX||0,a.dirZ??1),pose=advancePose(item.pose,a,Math.max(0,Math.min(.1,dt))),anim=frameFor(a,item.clock,kind==='player'?pose:null);
@@ -90,7 +90,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   if(kind==='player'){hero={actor:a,row,item};if(characterFor(a.character).art==='player'&&a.sprinting&&a.motion&&dt>0&&item.clock-item.trailAt>(a.dashTime>0?.035:.085)){item.trailAt=item.clock;spawnTrail(a,row);}if(characterFor(a.character).art==='player'&&a.anim&&a.anim!==item.lastAnim&&a.anim.k==='j')spawnTrail(a,row);item.lastAnim=a.anim||null;}
   return true;
  }
- function end(){for(const [a,item] of active)if(item.seen!==generation){if(item.approved)item.approved.obj.visible=false;item.obj.visible=item.shadow.visible=false;active.delete(a);free[item.kind].push(item);}}
+ function end(){for(const [a,item] of active)if(item.seen!==generation){if(item.approvedLayers)for(const layer of Object.values(item.approvedLayers))layer.obj.visible=false;item.obj.visible=item.shadow.visible=false;active.delete(a);free[item.kind].push(item);}}
  function spawnTrail(a,row,valley=false){
   let t=trails.find(o=>o.life<=0);
   if(!t){if(trails.length>=8)return;t=sprite(maps.smear,3,4,2.4,2.4,true,.5);t.material.depthWrite=false;scene.add(t.obj);trails.push(t);}

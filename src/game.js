@@ -3,7 +3,7 @@ import {CHARACTERS,characterFor,characterSkill,canSelectCharacter,skillLabel} fr
 'use strict';
 import { createRenderer } from './renderer.js?v=6g2';
 import {valleyCamera} from './arenas/sasuke-valley-data.js?v=6g9';
-import { createPixelSystem } from './pixel-renderer.js?v=vr106';
+import { createPixelSystem } from './pixel-renderer.js?v=vr107';
 import { COMBAT,stepMotion,directionToward,chooseAttackTarget,actionResource,canPayAction,payAction } from './combat-data.js';
 import {attackCone as sharedAttackCone,rasenganContact,rasenganSplash,responsiveMeleeTarget,steerRasengan,meleeAimDuringWindup,meleeAreaOutline,cloneSpawnPoints,cloneTarget,projectileContacts,techniqueBuffer} from './field-combat-rules.js?v=6f2';
 import {PERFORMANCE_PRESETS,normalizePerformance,createPerformanceController} from './performance-core.js';

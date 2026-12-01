@@ -1,5 +1,5 @@
 {
-  "version": "VR12.0.2",
+  "version": "VR12.0.3",
   "cell": [
     128,
     128
@@ -14,18 +14,12 @@
     "right",
     "up"
   ],
-  "feet": [
-    64,
+  "visibleBoundsY": [
+    51,
     127
   ],
-  "visibleHeight": 76,
   "worldVisibleHeight": 2.2,
   "baseY": 0,
-  "mirrored": [],
   "animationsComplete": false,
-  "sourceResolution": [
-    2172,
-    724
-  ],
-  "notes": "Four independently drawn static views, extracted from approved standalone art, alpha threshold 220 and largest connected component, nearest neighbor reduction, uniform scaling. Existing animation mechanics unchanged; no normal Naruto legacy frames used in this pilot."
+  "notes": "Same VR12.0.2 pixels, localized nearest-neighbor geometric adjustment: head region 25 to 27 rows, max width 29 to 31; torso region 17 to 16, legs region 22 to 21. Collar unchanged and bottom nine rows byte-identical in all four cells. No new art, no interpolation, no world scale change. Visual review pending."
 }

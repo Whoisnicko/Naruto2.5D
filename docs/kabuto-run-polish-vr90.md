@@ -1,0 +1,5 @@
+# VR.9 — Directional leg polish
+VR8.9 sprint 8/10, all criteria approved; user requests more realistic legs in up/down directions. Arena and Kabuto locked. Sixteen front/back sprint cells edited: contact, compression, midstance, toe-off, recovery, swing, reach, pre-contact. Two-segment IK with 7+7 pixel lengths checked for 32 leg instances, projection with directional depth, differentiated planted sandal and lifted foot silhouettes. Exact original torso layer reused, all opaque upper-body pixels verified equal; 44 other cells (including all lateral running, idle and walk) byte-identical. 480×192 atlas, 32×48 cells; original gait timing, speed, camera, Kabuto and arena unchanged. No full dynamic simulation. Raster inspection and JS syntax verified; visual motion in browser pending. No production modification. 
+Preview https://art-kabuto-pilot.naruto2-5d.pages.dev/kabuto-run-polish-vr90.html?v=vr90
+Atlas https://drive.google.com/file/d/1Ae8t7ivce8MmjK_DUDFQrZFFl0QhaRBA/view
+GitHub https://github.com/Whoisnicko/Naruto2.5D/tree/art/kabuto-pilot

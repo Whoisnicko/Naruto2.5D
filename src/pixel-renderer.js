@@ -1,6 +1,6 @@
-import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1211';
-import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1211';
-import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr1211';
+import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1212';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1212';
+import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr1212';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
@@ -45,7 +45,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  const spriteMaterials=new Set();let noFog=!!clearFog;
  const windState=createSprintWind(),windPositions=new Float32Array(WIND_COUNT*18),windColors=new Float32Array(WIND_COUNT*24),windGeo=new THREE.BufferGeometry();
  windGeo.setAttribute('position',new THREE.BufferAttribute(windPositions,3).setUsage(THREE.DynamicDrawUsage));windGeo.setAttribute('color',new THREE.BufferAttribute(windColors,4).setUsage(THREE.DynamicDrawUsage));windGeo.setDrawRange(0,0);
- const windMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:true,side:THREE.DoubleSide,fog:!noFog});spriteMaterials.add(windMat);const sprintMesh=new THREE.Mesh(windGeo,windMat);sprintMesh.frustumCulled=false;sprintMesh.visible=false;scene.add(sprintMesh);
+ const windMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,depthTest:true,side:THREE.DoubleSide,fog:!noFog});spriteMaterials.add(windMat);const sprintMesh=new THREE.Mesh(windGeo,windMat);sprintMesh.frustumCulled=false;sprintMesh.renderOrder=-1;sprintMesh.visible=false;scene.add(sprintMesh);
  function drawSprint(a,t,active){let k=0,c=0;const count=sprintWind(windState,active,t,a?.x??0,a?.z??0,a?.dirX??0,a?.dirZ??0,1,(ax,ay,az,bx,by,bz,width,alpha)=>{const mx=ax+(bx-ax)*.28,my=ay+(by-ay)*.28,mz=az+(bz-az)*.28;function vertex(x,y,z,o){windPositions[k++]=x;windPositions[k++]=y;windPositions[k++]=z;windColors[c++]=.77;windColors[c++]=.91;windColors[c++]=1;windColors[c++]=o;}vertex(ax,ay,az,alpha*.24);vertex(mx,my+width,mz,alpha);vertex(bx,by,bz,0);vertex(ax,ay,az,alpha*.24);vertex(bx,by,bz,0);vertex(mx,my-width,mz,alpha*.65);});sprintMesh.visible=count>0;windGeo.setDrawRange(0,count*6);if(count){windGeo.attributes.position.needsUpdate=true;windGeo.attributes.color.needsUpdate=true;}}
  const sprite=(...args)=>{const s=makeSprite(...args);s.material.fog=!noFog;spriteMaterials.add(s.material);return s;};
  function setClearFog(value){value=!!value;if(noFog===value)return;noFog=value;for(const mat of spriteMaterials){mat.fog=!noFog;mat.needsUpdate=true;}}

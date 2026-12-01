@@ -45,6 +45,11 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  const sheets=makeSheets(),maps=Object.fromEntries(Object.entries(sheets).map(([key,c])=>[key,texture(c)]));
  const shadowGeo=new THREE.PlaneGeometry(1.1,.86),shadowMat=new THREE.MeshBasicMaterial({map:makeShadowTexture(),transparent:true,depthWrite:false,alphaTest:.03,polygonOffset:true,polygonOffsetFactor:-1});
  const active=new Map(),free={jiraiya:[],jiraiyaSage:[],player:[],npc:[],enemy:[],thrower:[],guard:[],clone:[],sakura:[],teuchi:[],tenten:[],iruka:[],kabuto:[],zabuza:[],haku:[],shikamaru:[],sasuke:[],lee:[],neji:[],gaara:[],shukaku:[],orochimaru:[],whiteSerpent:[],kimimaro:[],kimiMarked:[],kimiCursed:[],sasukeSharingan:[],sasukeMarked:[],sasukeCursed:[],sasukeInjured:[]},trails=[],fxPool=[];
+ // Approved VR10.3 atlas: separate sprite texture source, never mutate native actor atlases.
+ const approvedImage=new Image();let approvedMap=null;approvedImage.onload=()=>{approvedMap=texture(approvedImage);};approvedImage.onerror=()=>console.warn('VR10.5 atlas unavailable; using native sprites');approvedImage.src=new URL('../assets/naruto-vr102-atlas.png?v=vr105',import.meta.url).href;
+ const approvedFX=[];let approvedUsed=0;
+ function approvedEffect(index,x,y,z,size,opacity=1){if(!approvedMap||approvedUsed>=24)return false;let f=approvedFX[approvedUsed];if(!f){f=sprite(approvedMap,16,10,size,size,false);f.material.depthWrite=false;f.obj.renderOrder=6;scene.add(f.obj);approvedFX[approvedUsed]=f;}approvedUsed++;setFrame(f,index%16,Math.floor(index/16));f.obj.position.set(x,y,z);f.obj.scale.set(size,size,1);f.material.opacity=opacity;f.obj.visible=true;return true;}
+ function approvedIndex(a,row,clock){const base=row*33,m=a.anim,progress=m?clamp(1-m.left/Math.max(.001,m.total),0,.999):0;if(a.rasAssistant)return 139+Math.floor(clock*9)%3;if(m?.k==='l')return 132+Math.min(3,Math.floor(progress*4));if(Number.isInteger(m?.rasPose)){if(m.rasPose<=2)return m.rasPose===0?133:136+Math.floor(clock*9)%3;if(m.rasPose===3)return base+7+Math.floor(clock*15)%8;return base+15+12+Math.min(5,Math.floor(progress*6));}if(m?.k==='j')return base+15+((m.combo||1)-1)*6+Math.min(5,Math.floor(progress*6));if(m)return null;if(a.hit>0||a.guarding||a.charging||a.fallen)return null;return a.motion?base+(a.sprinting?7+Math.floor(clock*16)%8:1+Math.floor(clock*10)%6):base;}
  const worldMeshes=[];let warmIndex=0;const warmKinds=['jiraiya','jiraiyaSage','zabuza','haku','npc','sasuke','kabuto','shukaku','orochimaru','whiteSerpent','kimimaro','kimiMarked','kimiCursed','sasukeSharingan','sasukeMarked','sasukeCursed','sasukeInjured'];
  let generation=0,hero=null,gearKey=null,gearCanvas=null,redGearKey=null,redGearCanvas=null;const rasPool=createRasenganPool(base=>{const f=sprite(base,RAS_COLS,RAS_ROWS,2,2,false);f.material.depthWrite=false;f.obj.renderOrder=6;scene.add(f.obj);return f;});let rasMap=null;try{rasMap=texture(makeRasenganSheet());}catch(e){console.warn('Rasengan art fallback',e);}
  // Load exact approved art into canvas textures; keep visible procedural fallback if decoding fails.
@@ -67,20 +72,22 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  function begin(){generation++;hero=null;}
  function show(a,kind,dt=0){
   let item=active.get(a);
-  if(item&&item.kind!==kind){item.obj.visible=item.shadow.visible=false;free[item.kind].push(item);active.delete(a);item=null;}
+  if(item&&item.kind!==kind){if(item.approved)item.approved.obj.visible=false;item.obj.visible=item.shadow.visible=false;free[item.kind].push(item);active.delete(a);item=null;}
   if(!item){item=free[kind].pop()||makeActor(kind);item.clock=0;item.trailAt=-99;item.lastAnim=null;item.pose={state:null,age:0,gait:0,brake:0,sx:1,sy:1};active.set(a,item);}
   item.seen=generation;item.clock+=dt;item.obj.visible=item.shadow.visible=true;
   const row=direction(a.dirX||0,a.dirZ??1),pose=advancePose(item.pose,a,Math.max(0,Math.min(.1,dt))),anim=frameFor(a,item.clock,kind==='player'?pose:null);
   const safeScale=kind==='player'&&!a.fallen;item.obj.scale.set(1.80*item.baseScale*(safeScale?pose.sx:1),2.40*item.baseScale*(safeScale?pose.sy:1),1);
   if(kind==='player'){try{const red=a.character==='naruto'&&(a.kyubiLeft>0||a.anim?.kyubi),sheet=gearSheet(a.equipment,characterFor(a.character).art,red);if(item.map.image!==sheet){item.map.image=sheet;item.map.needsUpdate=true;}}catch(e){console.warn('Equipment art fallback',e);}}
   setFrame(item,anim.col,row);
+  const useApproved=approvedMap&&((kind==='player'&&a.character==='naruto')||kind==='clone')&&!a.kyubiLeft&&!a.kyubi&&!a.anim?.kyubi;const idx=useApproved?approvedIndex(a,row,item.clock):null;
+  if(idx!==null){if(!item.approved){item.approved=sprite(approvedMap,16,10,2.74,2.74,true);scene.add(item.approved.obj);}setFrame(item.approved,idx%16,Math.floor(idx/16));item.approved.obj.visible=true;item.obj.visible=false;item.approved.obj.position.set(a.x,.035+(a.air||0)-.3425,a.z);item.approved.obj.scale.set(2.74,2.74,1);item.approved.material.opacity=kind==='clone'?.92:1;}else if(item.approved)item.approved.obj.visible=false;
   const fall=a.fallen?(Number.isFinite(a.deathFall)?Math.max(0,Math.min(1,a.deathFall)):1):0;item.obj.center.set(.5,fall*.5);item.material.rotation=-Math.PI/2*fall;item.obj.position.set(a.x,.035+fall*.245+(a.air||0)*(1-fall),a.z);item.shadow.position.set(a.x,.024,a.z);item.shadow.scale.set(kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,1);
   item.material.opacity=a.waterClone?.66:kind==='clone'?.84:1;item.material.color.setHex(a.shieldLeft>0?0xa5e5ff:a.waterClone?0x79d5ee:a.kyubiLeft>0||a.kyubi?0xffb8a0:a.flash>0?0xffe8cb:a.guard?0xffd98b:a.substitution>0?0xc9f1e4:a.hit>0&&!a.anim?0xffc1a3:a.patrol||a.temporary?(roleFor(a).tint||0xffffff):0xffffff);item.material.opacity=a.invuln>0&&kind==='player'?.75:a.role==='assassin'&&a.ai==='flank'?.55:item.material.opacity;
   if(['sasukeSharingan','sasukeMarked','sasukeCursed','zabuza','haku','jiraiyaSage'].includes(kind)&&a.sprinting&&dt>0&&item.clock-item.trailAt>.075){item.trailAt=item.clock;spawnTrail(a,row,true);}
   if(kind==='player'){hero={actor:a,row,item};if(characterFor(a.character).art==='player'&&a.sprinting&&a.motion&&dt>0&&item.clock-item.trailAt>(a.dashTime>0?.035:.085)){item.trailAt=item.clock;spawnTrail(a,row);}if(characterFor(a.character).art==='player'&&a.anim&&a.anim!==item.lastAnim&&a.anim.k==='j')spawnTrail(a,row);item.lastAnim=a.anim||null;}
   return true;
  }
- function end(){for(const [a,item] of active)if(item.seen!==generation){item.obj.visible=item.shadow.visible=false;active.delete(a);free[item.kind].push(item);}}
+ function end(){for(const [a,item] of active)if(item.seen!==generation){if(item.approved)item.approved.obj.visible=false;item.obj.visible=item.shadow.visible=false;active.delete(a);free[item.kind].push(item);}}
  function spawnTrail(a,row,valley=false){
   let t=trails.find(o=>o.life<=0);
   if(!t){if(trails.length>=8)return;t=sprite(maps.smear,3,4,2.4,2.4,true,.5);t.material.depthWrite=false;scene.add(t.obj);trails.push(t);}
@@ -92,7 +99,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  }
  function getFX(i){if(!fxPool[i]){const f=sprite(maps.fx,FX_COLS,FX_ROWS.length,2,2,false);f.material.depthWrite=false;scene.add(f.obj);fxPool[i]=f;}return fxPool[i];}
  function effects(list,clones,projectiles,t,dt,quality,player,boss=null){
-  drawTrails(dt);rasPool.begin();let kn=0,n=0,limit=quality===1?48:quality===.75?32:20;
+  drawTrails(dt);rasPool.begin();approvedUsed=0;for(const f of approvedFX)f.obj.visible=false;let kn=0,n=0,limit=quality===1?48:quality===.75?32:20;
   function add(type,x,y,z,size,col,alpha=1,rotation=0,red=false){
    if(n>=limit)return;const f=getFX(n++),row=FX_ROWS.indexOf(type);if(row<0)return;
    setFrame(f,clamp(col,0,7),row);f.obj.position.set(x,y,z);f.obj.scale.set(size,size,1);f.obj.visible=true;f.material.opacity=clamp(alpha,0,1);f.material.rotation=rotation;f.material.color.setHex(red?0xff473c:0xffffff);
@@ -120,7 +127,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   if(player?.character==='naruto'&&pending?.ras&&player.anim){
    const carrying=pending.phase==='carry',spec=COMBAT.rasengan[pending.k],q=pending.q||0,dir=direction(player.dirX,player.dirZ),hand=rasenganHand(dir,player.anim.rasPose||0),size=spec.size*(rasenganVisualKyubi(player,pending.s)?1.2:.74)*(pending.scale||1)*(carrying?1:Math.min(1,.38+.62*pending.held/pending.s.windup)),f=Math.floor(t*(carrying?30:24))%12,ang=Math.atan2(-player.dirZ*.64,player.dirX);
    const x=player.x+(carrying?player.dirX*.85:hand.x),z=player.z+(carrying?player.dirZ*.85:hand.z),y=hand.y;
-   if(rasMap){const purple=rasenganVisualKyubi(player,pending.s);ras(0,f,x,y,z,size,1,0,purple);ras(3,f,x,y,z,size*1.34,.94,0,purple);if(quality>=.75){ras(4,(f+4)%12,x,y,z,size*1.1,.8,0,purple);}if(carrying)ras(5,f,x-player.dirX*1.2,y,z-player.dirZ*1.2,size*1.5,.8,ang,purple);else if(quality===1)ras(2,f,player.x,.15,player.z,size*1.15,.6,0,purple);}
+   if(!pending.s.kyubi&&pending.k===' '&&approvedEffect(147+Math.floor(t*15)%5,x,y,z,size*1.3)){}else if(rasMap){const purple=rasenganVisualKyubi(player,pending.s);ras(0,f,x,y,z,size,1,0,purple);ras(3,f,x,y,z,size*1.34,.94,0,purple);if(quality>=.75){ras(4,(f+4)%12,x,y,z,size*1.1,.8,0,purple);}if(carrying)ras(5,f,x-player.dirX*1.2,y,z-player.dirZ*1.2,size*1.5,.8,ang,purple);else if(quality===1)ras(2,f,player.x,.15,player.z,size*1.15,.6,0,purple);}
    else add(pending.k==='g'?'giant':'rasengan',x,y,z,size,Math.floor(t*24)%8,1);
   }
   // Priority: main effects and projectiles first, accents second. Shared pool remains capped.
@@ -131,7 +138,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   for(const a of fires){const big=a.kind==='valleyInferno',f=Math.floor(t*(big?28:24))%8,ang=Math.atan2(-a.dz*.64,a.dx);add(big?'infernoOrb':'infernoEmber',a.x,big?1.25:.83,a.z,big?4.6:1.3,f,1,ang);}
   for(const q of zones)add('infernoGround',q.x,.86,q.z,q.r*2.2,Math.floor(t*13+q.x*2+q.z*3)&7,Math.min(1,q.life/.8));
   for(const a of fires)if(a.kind==='valleyInferno'){const trail=a.trail||[],count=quality===1?5:quality===.75?3:2;for(let k=0;k<count;k++){const idx=trail.length-2-k*2;if(idx<0)break;const q=trail[idx],ang=Math.atan2(-(q.dz??a.dz)*.64,q.dx??a.dx),size=2.5*(1-k/(count+1));add('infernoTrail',q.x,.95+.12*Math.sin(t*17+k),q.z,size,(Math.floor(t*28)-k+8)%8,.9*(1-k/(count+1)),ang);}}
-  for(const e of list){if(e.type==='bossImpact')continue;if(e.type==='infernoBurst'){const q=clamp(1-e.life/e.max,0,.999);add('infernoBurst',e.x,1.05,e.z,2.2+q*e.r*2.1,Math.floor(q*8),1-q*.65);continue;}
+  for(const e of list){if(e.type==='bossImpact')continue;const aq=clamp(1-e.life/e.max,0,.999);if(!e.kyubi&&e.type==='clone'&&approvedEffect(142+Math.floor(aq*5),e.x,1.05,e.z,2.8,1-aq*.35))continue;if(!e.kyubi&&e.reference&&e.type==='rasengan'&&approvedEffect(152+Math.floor(aq*3),e.x,1.15,e.z,3.5*(e.scale||1),1-aq*.5))continue;if(e.type==='infernoBurst'){const q=clamp(1-e.life/e.max,0,.999);add('infernoBurst',e.x,1.05,e.z,2.2+q*e.r*2.1,Math.floor(q*8),1-q*.65);continue;}
    if(e.reference&&rasMap&&(e.type==='rasengan'||e.type==='giant')){const q=clamp(1-e.life/e.max,0,.999),angle=Math.atan2(-e.dz*.64,e.dx),size=(e.giant?5.0:3.5)*(e.kyubi?1.2:.74)*(e.scale||1),contact=e.contact&&q<.18,f=Math.floor(clamp((q-.18)/.82,0,.999)*12);if(ras(contact?0:1,contact?Math.floor(t*32)%12:f,e.x,1.15,e.z,contact?size*.68:size,1-q*.55,contact?0:angle,!!e.kyubi)){if(quality>=.75){ras(contact?3:2,contact?Math.floor(t*32)%12:f,e.x,contact?1.15:.20,e.z,size*.95,.9*(1-q),0,!!e.kyubi);if(!contact)ras(4,f,e.x,1.15,e.z,size*1.15,.85*(1-q),0,!!e.kyubi);}continue;}}
    const q=clamp(1-e.life/e.max,0,.999),f=Math.floor(q*8),type=FX_ROWS.includes(e.type)?e.type:e.type==='heavy'?'slash':'hit';
    const large=['giant','storm','earth','cracks','wall'].includes(type),size=large?Math.min(5.8,Math.max(2.6,e.r*1.12)):type==='rasengan'?2.9:type==='clone'?2.8:type==='hit'?1.6:2.7;
@@ -141,12 +148,12 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   }
   if(player?.pending){
    const s=player.pending.s,k=player.pending.k,q=clamp(1-player.pending.remaining/Math.max(.001,s.windup),0,.999),art=artFor(player.character,k);
-   if(art&&!player.pending.ras&&!(rasMap&&player.character==='naruto'&&k===' ')){const centered=['seal','slam'].includes(art.pose),x=player.x+(centered?0:player.dirX*.65),z=player.z+(centered?0:player.dirZ*.65);
+   if(k!=='l'&&art&&!player.pending.ras&&!(rasMap&&player.character==='naruto'&&k===' ')){const centered=['seal','slam'].includes(art.pose),x=player.x+(centered?0:player.dirX*.65),z=player.z+(centered?0:player.dirZ*.65);
     add(art.fx,x,centered?.85:1.35,z,.65+q*1.1,Math.floor(q*5),.85,0,!!s.kyubi);
     if(quality>=.75)add('aura',player.x,1,player.z,1.35+q*.5,Math.floor(q*7),.55,0,!!s.kyubi);
    }
   }
-  for(const c of clones){if(c.life>4.58)add('clone',c.x,.95,c.z,2.8,Math.floor(clamp((5-c.life)/.42,0,.999)*8),.9,0,!!c.kyubi);}
+  for(const c of clones){if(!approvedMap&&c.life>4.58)add('clone',c.x,.95,c.z,2.8,Math.floor(clamp((5-c.life)/.42,0,.999)*8),.9,0,!!c.kyubi);}
   for(const a of projectiles){
    if(a.kind==='sandShuriken'||a.kind==='boneBullet'||a.kind==='valleyBlade'||a.kind==='valleyInferno'||a.kind==='valleyEmber')continue;
    const type=a.kind==='water'?'dragon':a.kind==='iceNeedle'?'ice':['fire','lightning','wind'].includes(a.kind)?a.kind:a.hostile?'kunai':'shuriken',elemental=['dragon','fire','lightning','wind'].includes(type),f=Math.floor(t*25)%8,angle=Math.atan2(-a.dz*.64,a.dx);

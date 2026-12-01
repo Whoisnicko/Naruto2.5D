@@ -3,7 +3,7 @@ import {CHARACTERS,characterFor,characterSkill,canSelectCharacter,skillLabel} fr
 'use strict';
 import { createRenderer } from './renderer.js?v=6g2';
 import {valleyCamera} from './arenas/sasuke-valley-data.js?v=6g9';
-import { createPixelSystem } from './pixel-renderer.js?v=6e2';
+import { createPixelSystem } from './pixel-renderer.js?v=vr105';
 import { COMBAT,stepMotion,directionToward,chooseAttackTarget,actionResource,canPayAction,payAction } from './combat-data.js';
 import {attackCone as sharedAttackCone,rasenganContact,rasenganSplash,responsiveMeleeTarget,steerRasengan,meleeAimDuringWindup,meleeAreaOutline,cloneSpawnPoints,cloneTarget,projectileContacts,techniqueBuffer} from './field-combat-rules.js?v=6f2';
 import {PERFORMANCE_PRESETS,normalizePerformance,createPerformanceController} from './performance-core.js';
@@ -617,7 +617,7 @@ function tickRasengan(dt,dx,dz){
   a.q=Math.min(a.q,p.chakra/spec.extraCost);a.scale=1+(spec.maxScale-1)*a.q;
   if(dx||dz){const v=directionToward(dx,dz);p.dirX=v.x;p.dirZ=v.z;}
   p.anim.rasPose=a.held<a.s.windup*.5?0:a.held<a.s.windup?1:2;
-  if(a.k===' '&&!a.s.kyubi&&a.held>=a.s.windup*.5&&!a.assistant&&!a.assistantTried){a.assistantTried=true;const v=directionToward(p.dirX,p.dirZ);const options=[{x:p.x+v.x*.65-v.z*.8,z:p.z+v.z*.65+v.x*.8},{x:p.x+v.x*.65+v.z*.8,z:p.z+v.z*.65-v.x*.8}];const at=options.find(o=>!blocked(o.x,o.z)&&clearRasPath(p,o)&&(!boss||dist(o,activeArena)<=activeArena.r-.45));if(at){a.assistant={...at,character:'naruto',hp:1,maxHP:1,dirX:-v.x,dirZ:-v.z,motion:false,anim:{k:' ',left:1,total:1,rasPose:1}};effects.push({...at,life:.45,max:.45,r:1.35,col:C.orange,type:'clone'});}}
+  if(a.k===' '&&!a.s.kyubi&&a.held>=a.s.windup*.5&&!a.assistant&&!a.assistantTried){a.assistantTried=true;const v=directionToward(p.dirX,p.dirZ);const options=[{x:p.x+v.x*.65-v.z*.8,z:p.z+v.z*.65+v.x*.8},{x:p.x+v.x*.65+v.z*.8,z:p.z+v.z*.65-v.x*.8}];const at=options.find(o=>!blocked(o.x,o.z)&&clearRasPath(p,o)&&(!boss||dist(o,activeArena)<=activeArena.r-.45));if(at){a.assistant={...at,rasAssistant:true,character:'naruto',hp:1,maxHP:1,dirX:-v.x,dirZ:-v.z,motion:false,anim:{k:' ',left:1,total:1,rasPose:1}};effects.push({...at,life:.45,max:.45,r:1.35,col:C.orange,type:'clone'});}}
   if(a.assistant){const v=directionToward(p.x+p.dirX*.3-a.assistant.x,p.z+p.dirZ*.3-a.assistant.z);a.assistant.dirX=v.x;a.assistant.dirZ=v.z;a.assistant.anim.rasPose=1+Math.floor(a.held*8)%2;}
   if(a.held+1e-6<a.s.windup||(keys.has(a.k)&&a.held+1e-6<spec.maxCharge))return;
   rasAssistantSmoke(a);

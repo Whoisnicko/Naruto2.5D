@@ -1,5 +1,5 @@
-import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr112';
-import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr112';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr120master';
+import {loadApprovedActors,approvedFrame,approvedDimensions} from './approved-actors.js?v=vr120master';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
@@ -84,7 +84,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   setFrame(item,anim.col,row);
   const useApproved=((kind==='player'&&a.character==='naruto')||kind==='clone'||kind==='kabuto')&&!a.kyubiLeft&&!a.kyubi&&!a.anim?.kyubi;
   const choice=useApproved?approvedFrame(a,item.clock,kind==='kabuto'):null,source=choice?.source,baseMap=source==='special'?approvedMap:nativeApproved[source];
-  if(baseMap){item.approvedLayers??={};let layer=item.approvedLayers[source];if(!layer){layer=sprite(baseMap,source==='special'?16:source==='kabuto'?7:33,source==='special'?10:4,approvedDimensions(source).worldW,approvedDimensions(source).worldH,true);scene.add(layer.obj);item.approvedLayers[source]=layer;}for(const l of Object.values(item.approvedLayers))l.obj.visible=l===layer;item.approved=layer;setFrame(layer,source==='special'?choice.col%16:choice.col,source==='special'?Math.floor(choice.col/16):row);item.obj.visible=false;layer.obj.position.set(a.x,.035+(a.air||0)+approvedDimensions(source).baseY,a.z);layer.obj.scale.set(approvedDimensions(source).worldW,approvedDimensions(source).worldH,1);layer.material.opacity=kind==='clone'?.92:1;layer.material.color.setHex(a.flash>0?0xffe8cb:0xffffff);layer.material.rotation=a.fallen?-Math.PI/2:0;}else if(item.approvedLayers)for(const l of Object.values(item.approvedLayers))l.obj.visible=false;
+  if(baseMap){item.approvedLayers??={};let layer=item.approvedLayers[source];if(!layer){layer=sprite(baseMap,source==='special'?16:source==='kabuto'?7:1,source==='special'?10:4,approvedDimensions(source).worldW,approvedDimensions(source).worldH,true);scene.add(layer.obj);item.approvedLayers[source]=layer;}for(const l of Object.values(item.approvedLayers))l.obj.visible=l===layer;item.approved=layer;setFrame(layer,source==='special'?choice.col%16:choice.col,source==='special'?Math.floor(choice.col/16):row);item.obj.visible=false;layer.obj.position.set(a.x,.035+(a.air||0)+approvedDimensions(source).baseY,a.z);layer.obj.scale.set(approvedDimensions(source).worldW,approvedDimensions(source).worldH,1);layer.material.opacity=kind==='clone'?.92:1;layer.material.color.setHex(a.flash>0?0xffe8cb:0xffffff);layer.material.rotation=a.fallen?-Math.PI/2:0;}else{if(item.approvedLayers)for(const l of Object.values(item.approvedLayers))l.obj.visible=false;if(useApproved&&kind!=='kabuto')item.obj.visible=false;}
 
   const fall=a.fallen?(Number.isFinite(a.deathFall)?Math.max(0,Math.min(1,a.deathFall)):1):0;item.obj.center.set(.5,fall*.5);item.material.rotation=-Math.PI/2*fall;item.obj.position.set(a.x,.035+fall*.245+(a.air||0)*(1-fall),a.z);item.shadow.position.set(a.x,.024,a.z);item.shadow.scale.set(kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,1);
   item.material.opacity=a.waterClone?.66:kind==='clone'?.84:1;item.material.color.setHex(a.shieldLeft>0?0xa5e5ff:a.waterClone?0x79d5ee:a.kyubiLeft>0||a.kyubi?0xffb8a0:a.flash>0?0xffe8cb:a.guard?0xffd98b:a.substitution>0?0xc9f1e4:a.hit>0&&!a.anim?0xffc1a3:a.patrol||a.temporary?(roleFor(a).tint||0xffffff):0xffffff);item.material.opacity=a.invuln>0&&kind==='player'?.75:a.role==='assassin'&&a.ai==='flank'?.55:item.material.opacity;
@@ -94,6 +94,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  }
  function end(){for(const [a,item] of active)if(item.seen!==generation){if(item.approvedLayers)for(const layer of Object.values(item.approvedLayers))layer.obj.visible=false;item.obj.visible=item.shadow.visible=false;active.delete(a);free[item.kind].push(item);}}
  function spawnTrail(a,row,valley=false){
+  if(a.character==='naruto'&&!a.kyubiLeft&&!a.kyubi&&!a.anim?.kyubi)return;
   let t=trails.find(o=>o.life<=0);
   if(!t){if(trails.length>=8)return;t=sprite(maps.smear,3,4,2.4,2.4,true,.5);t.material.depthWrite=false;scene.add(t.obj);trails.push(t);}
   t.life=.18;t.material.color.setHex(valley?0xc1a5f2:a.kyubiLeft>0?0xe94c38:0xffffff);t.rowDir=row;t.obj.visible=true;t.obj.position.set(a.x-(a.dirX||0)*.45,.035,a.z-(a.dirZ||0)*.45);

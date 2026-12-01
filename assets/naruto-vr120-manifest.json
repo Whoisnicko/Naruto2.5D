@@ -1,0 +1,31 @@
+{
+  "version": "VR12.0-model-pilot",
+  "source": "approved board VR12.0",
+  "cell": [
+    128,
+    128
+  ],
+  "grid": [
+    1,
+    4
+  ],
+  "order": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "feet": [
+    64,
+    112
+  ],
+  "mirrored": [
+    "left"
+  ],
+  "animationsComplete": false,
+  "sourceResolution": [
+    1536,
+    1024
+  ],
+  "notes": "Static model proof only; normal movement and attack logic remains but animation is not represented. Kyubi and other characters unchanged; old FX atlas used only for effects. No production merge."
+}

@@ -1,6 +1,6 @@
 {
-  "version": "VR12.1",
-  "atlas": "naruto-vr121-locomotion.png",
+  "version": "VR12.1.3",
+  "atlas": "naruto-vr1213-locomotion.png",
   "cell": [
     128,
     128
@@ -38,5 +38,30 @@
   },
   "worldVisibleHeightNominal": 2.2,
   "animationsComplete": false,
-  "notes": "4 original idle cells, 56 new motion frames, newly generated bodies with approved master head reused, side-run head rotated; front/back run pose and body consistency pending approval. Combat and jutsu art still static as in VR12.0.3."
+  "notes": "4 original idle cells, 56 new motion frames, newly generated bodies with approved master head reused, side-run head rotated; front/back run pose and body consistency pending approval. Combat and jutsu art still static as in VR12.0.3.",
+  "repair": {
+    "direction": "down",
+    "columns": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "restoredPixels": 727,
+    "existingOpaquePixelsUnchanged": true,
+    "otherCellsUnchanged": 53,
+    "source": "original VR12.1 locomotion candidate",
+    "connectedComponentsAfter": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
 }

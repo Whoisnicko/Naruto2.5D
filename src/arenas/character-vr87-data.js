@@ -1,0 +1,2 @@
+export const NARUTO_B=Object.freeze({file:'naruto-b-vr87.png',w:32,h:48,cols:15,rows:4,animations:{idle:{frames:[0],fps:1},walk:{frames:[1,2,3,4,5,6],fps:12},run:{frames:[7,8,9,10,11,12,13,14],fps:16}},directions:['down','left','right','up'],footAnchor:[16,47],worldHeight:2.4});
+export const KABUTO_B=Object.freeze({file:'kabuto-b-vr87.png',w:32,h:48,cols:1,rows:4,animations:{idle:{frames:[0],fps:1}},directions:['down','left','right','up'],footAnchor:[16,47],worldHeight:2.4});

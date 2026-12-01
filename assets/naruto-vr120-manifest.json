@@ -1,5 +1,5 @@
 {
-  "version": "VR12.0.1",
+  "version": "VR12.0.2",
   "cell": [
     128,
     128
@@ -18,8 +18,14 @@
     64,
     127
   ],
+  "visibleHeight": 76,
   "worldVisibleHeight": 2.2,
   "baseY": 0,
+  "mirrored": [],
   "animationsComplete": false,
-  "notes": "Same exact body pixels as VR12.0, shifted down 15 pixels in every cell; world scale adjusted uniformly from 2.4 to 2.2 visible nominal units. No cropping or anatomical redrawing."
+  "sourceResolution": [
+    2172,
+    724
+  ],
+  "notes": "Four independently drawn static views, extracted from approved standalone art, alpha threshold 220 and largest connected component, nearest neighbor reduction, uniform scaling. Existing animation mechanics unchanged; no normal Naruto legacy frames used in this pilot."
 }

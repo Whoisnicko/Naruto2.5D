@@ -1,0 +1,40 @@
+{
+  "version": "VR12.3.1-art-review",
+  "approved": false,
+  "atlas": "naruto-vr1231-jutsu-candidate.png",
+  "cell": [
+    128,
+    128
+  ],
+  "grid": [
+    6,
+    4
+  ],
+  "directionOrder": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "columns": [
+    "sealPrepare",
+    "sealHold",
+    "rasenganPalmUp",
+    "assistantHands",
+    "rasenganThrust",
+    "recover"
+  ],
+  "changedColumns": [
+    1,
+    3
+  ],
+  "unchangedCells": 16,
+  "changedCells": 8,
+  "combatScaleIntended": 0.95,
+  "bakedVFX": false,
+  "blockers": [
+    "Visual approval of crossed seal and assistant palms",
+    "Rear view naturally occludes fingers",
+    "Precise paired hand anchors and charging animation pending"
+  ]
+}

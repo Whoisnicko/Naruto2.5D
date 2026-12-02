@@ -1,0 +1,33 @@
+{
+  "version": "VR12.3-art-review",
+  "approved": false,
+  "atlas": "naruto-vr123-jutsu-candidate.png",
+  "cell": [
+    128,
+    128
+  ],
+  "grid": [
+    6,
+    4
+  ],
+  "directionOrder": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "columns": [
+    "sealPrepare",
+    "sealHold",
+    "rasenganPalmUp",
+    "assistantHands",
+    "rasenganThrust",
+    "recover"
+  ],
+  "combatScaleIntended": 0.95,
+  "blockers": [
+    "Crossed-finger seal needs correction",
+    "Both assistant palms must face down"
+  ],
+  "bakedVFX": false
+}

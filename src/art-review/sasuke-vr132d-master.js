@@ -37,7 +37,7 @@ const FRONT=[
 const LEFT=[
  [18,'X'],
  [14,'X...XdkX'],
- [11,'XdX.XdhddX..X'],
+ [11,'XdX.XdhddXkXX'],
  [9,'XhdXXdhhhddXX'],
  [8,'XdhHhhHhddhddkX.X'],
  [8,'XhHHhHhhddhdddkXhX'],

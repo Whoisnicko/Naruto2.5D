@@ -1,6 +1,6 @@
-import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1233';
-import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1233';
-import {loadApprovedActors,approvedFrame,approvedDimensions,NARUTO_COLS,REACTION_ART,approvedDirection} from './approved-actors.js?v=vr1233';
+import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1234';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1234';
+import {loadApprovedActors,approvedFrame,approvedDimensions,NARUTO_COLS,REACTION_ART,approvedDirection,THROW_COLS,WEAPON_ART} from './approved-actors.js?v=vr1234';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
@@ -90,7 +90,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   const useApproved=((kind==='player'&&a.character==='naruto')||kind==='clone'||kind==='kabuto')&&!a.kyubiLeft&&!a.kyubi&&!a.anim?.kyubi;
   if(a.fallen)item.recoverLeft=0;else if(item.wasFallen)item.recoverLeft=.22;else item.recoverLeft=Math.max(0,item.recoverLeft-dt);if(a.motion||a.anim||a.guarding||a.guard||a.charging)item.recoverLeft=0;item.wasFallen=!!a.fallen;
   const choice=useApproved?approvedFrame({...a,visualRecover:item.recoverLeft},item.clock,kind==='kabuto'):null,source=choice?.source,baseMap=source==='special'?approvedMap:nativeApproved[source];
-  if(baseMap){item.approvedLayers??={};let layer=item.approvedLayers[source];if(!layer){layer=sprite(baseMap,source==='special'?16:source==='kabuto'?7:NARUTO_COLS,source==='special'?10:4,approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,true);scene.add(layer.obj);item.approvedLayers[source]=layer;}for(const l of Object.values(item.approvedLayers))l.obj.visible=l===layer;item.approved=layer;setFrame(layer,source==='special'?choice.col%16:choice.col,source==='special'?Math.floor(choice.col/16):approvedDirection(a,row,choice));item.obj.visible=false;layer.obj.position.set(a.x,.035+(a.air||0)+approvedDimensions(source,choice.col).baseY,a.z);layer.obj.scale.set(approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,1);layer.material.opacity=kind==='clone'?.92:1;layer.material.color.setHex(a.flash>0?0xffe8cb:0xffffff);layer.material.rotation=a.fallen&&source!=='naruto'?-Math.PI/2:0;}else{if(item.approvedLayers)for(const l of Object.values(item.approvedLayers))l.obj.visible=false;if(useApproved&&kind!=='kabuto')item.obj.visible=false;}
+  if(baseMap){item.approvedLayers??={};let layer=item.approvedLayers[source];if(!layer){layer=sprite(baseMap,source==='special'?16:source==='kabuto'?7:source==='throw'?THROW_COLS:NARUTO_COLS,source==='special'?10:4,approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,true);scene.add(layer.obj);item.approvedLayers[source]=layer;}for(const l of Object.values(item.approvedLayers))l.obj.visible=l===layer;item.approved=layer;setFrame(layer,source==='special'?choice.col%16:choice.col,source==='special'?Math.floor(choice.col/16):approvedDirection(a,row,choice));item.obj.visible=false;layer.obj.position.set(a.x,.035+(a.air||0)+approvedDimensions(source,choice.col).baseY,a.z);layer.obj.scale.set(approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,1);layer.material.opacity=kind==='clone'?.92:1;layer.material.color.setHex(a.flash>0?0xffe8cb:0xffffff);layer.material.rotation=a.fallen&&source!=='naruto'?-Math.PI/2:0;}else{if(item.approvedLayers)for(const l of Object.values(item.approvedLayers))l.obj.visible=false;if(useApproved&&kind!=='kabuto')item.obj.visible=false;}
 
   const fall=a.fallen?(Number.isFinite(a.deathFall)?Math.max(0,Math.min(1,a.deathFall)):1):0;item.obj.center.set(.5,fall*.5);item.material.rotation=-Math.PI/2*fall;item.obj.position.set(a.x,.035+fall*.245+(a.air||0)*(1-fall),a.z);item.shadow.position.set(a.x,.024,a.z);item.shadow.scale.set(kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,1);
   item.material.opacity=a.waterClone?.66:kind==='clone'?.84:1;item.material.color.setHex(a.shieldLeft>0?0xa5e5ff:a.waterClone?0x79d5ee:a.kyubiLeft>0||a.kyubi?0xffb8a0:a.flash>0?0xffe8cb:a.guard?0xffd98b:a.substitution>0?0xc9f1e4:a.hit>0&&!a.anim?0xffc1a3:a.patrol||a.temporary?(roleFor(a).tint||0xffffff):0xffffff);item.material.opacity=a.invuln>0&&kind==='player'?.75:a.role==='assassin'&&a.ai==='flank'?.55:item.material.opacity;
@@ -110,8 +110,10 @@ export function createPixelSystem(scene,{clearFog=false}={}){
    setFrame(tr,Math.min(2,Math.floor((1-tr.life/.18)*3)),tr.rowDir);tr.material.opacity=.52*tr.life/.18;}
  }
  function getFX(i){if(!fxPool[i]){const f=sprite(maps.fx,FX_COLS,FX_ROWS.length,2,2,false);f.material.depthWrite=false;scene.add(f.obj);fxPool[i]=f;}return fxPool[i];}
+ const weaponPool=[];
+ function drawWeapon(q,t,i){const spec=WEAPON_ART[q.weaponArt],map=nativeApproved.weapons;if(!spec||!map||i>=48)return false;let f=weaponPool[i];if(!f){f=sprite(map,3,1,spec.size,spec.size,false);f.material.depthWrite=false;scene.add(f.obj);weaponPool[i]=f;}setFrame(f,spec.col,0);f.obj.position.set(q.x,.96,q.z);f.obj.scale.set(spec.size,spec.size,1);f.material.opacity=1;f.material.rotation=spec.spin?-t*spec.spin:Math.atan2(-q.dz*.64,q.dx);f.obj.visible=true;return true;}
  function effects(list,clones,projectiles,t,dt,quality,player,boss=null){
-  drawTrails(dt);rasPool.begin();approvedUsed=windUsed=0;for(const f of [...approvedFX,...windFX])f.obj.visible=false;let kn=0,n=0,limit=quality===1?48:quality===.75?32:20;
+  drawTrails(dt);rasPool.begin();approvedUsed=windUsed=0;for(const f of [...approvedFX,...windFX])f.obj.visible=false;let wn=0,kn=0,n=0,limit=quality===1?48:quality===.75?32:20;
   function add(type,x,y,z,size,col,alpha=1,rotation=0,red=false){
    if(n>=limit)return;const f=getFX(n++),row=FX_ROWS.indexOf(type);if(row<0)return;
    setFrame(f,clamp(col,0,7),row);f.obj.position.set(x,y,z);f.obj.scale.set(size,size,1);f.obj.visible=true;f.material.opacity=clamp(alpha,0,1);f.material.rotation=rotation;f.material.color.setHex(red?0xff473c:0xffffff);
@@ -168,6 +170,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   for(const c of clones){if(!approvedMap&&c.life>4.58)add('clone',c.x,.95,c.z,2.8,Math.floor(clamp((5-c.life)/.42,0,.999)*8),.9,0,!!c.kyubi);}
   for(const a of projectiles){
    if(a.kind==='sandShuriken'||a.kind==='boneBullet'||a.kind==='valleyBlade'||a.kind==='valleyInferno'||a.kind==='valleyEmber')continue;
+   if(a.weaponArt&&drawWeapon(a,t,wn)){wn++;continue;}
    const type=a.kind==='water'?'dragon':a.kind==='iceNeedle'?'ice':['fire','lightning','wind'].includes(a.kind)?a.kind:a.hostile?'kunai':'shuriken',elemental=['dragon','fire','lightning','wind'].includes(type),f=Math.floor(t*25)%8,angle=Math.atan2(-a.dz*.64,a.dx);
    add(type,a.x,.83,a.z,elemental?(type==='dragon'?(a.homing?4.2:3.2):2.2):a.kind==='iceNeedle'?.75:.75,f,1,elemental||a.kind==='iceNeedle'?angle:Math.atan2(-a.dx,-a.dz*.64),!!a.kyubi);
    if(elemental)accents.push(()=>{const tail=type==='fire'?'firetrail':type==='dragon'?'water':type;add(tail,a.x-a.dx*.85,.8,a.z-a.dz*.85,1.8,f,.6,angle,!!a.kyubi);if(quality===1)add('sparks',a.x-a.dx*1.4,.8,a.z-a.dz*1.4,1.3,f,.45,0,!!a.kyubi);});
@@ -175,7 +178,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
   if(quality>=.75)for(const draw of accents)draw();
   if(player?.focus>0||player?.guardBuff>0)add(player.focus>0?'focus':'wall',player.x,player.focus>0?2.4:.8,player.z,player.focus>0?.68:2.2,Math.floor(t*10)%8,.55);
   const runner=hero?.actor,normalWind=runner?.character==='naruto'&&!runner.kyubiLeft&&!runner.kyubi;const running=!!(runner?.sprinting&&runner.motion&&!runner.fallen);drawSprint(runner,t,normalWind&&running);if(running&&!normalWind&&quality>=.75){const a=runner;add('dash',a.x-(a.dirX||0)*.7,.58,a.z-(a.dirZ||0)*.7,1.75,Math.floor(t*18)%8,.48,0,a.kyubiLeft>0);}
-  for(let i=n;i<fxPool.length;i++)fxPool[i].obj.visible=false;rasPool.end();for(let i=kn;i<kyPool.length;i++)kyPool[i].obj.visible=false;
+  for(let i=wn;i<weaponPool.length;i++)weaponPool[i].obj.visible=false;for(let i=n;i<fxPool.length;i++)fxPool[i].obj.visible=false;rasPool.end();for(let i=kn;i<kyPool.length;i++)kyPool[i].obj.visible=false;
  }
  function addTrees(placements){
   const groups=new Map(),created=[];

@@ -1,6 +1,6 @@
-import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1234';
-import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1234';
-import {loadApprovedActors,approvedFrame,approvedDimensions,NARUTO_COLS,REACTION_ART,approvedDirection,THROW_COLS,WEAPON_ART} from './approved-actors.js?v=vr1234';
+import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1235';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1235';
+import {loadApprovedActors,approvedFrame,approvedDimensions,NARUTO_COLS,REACTION_ART,approvedDirection,THROW_COLS,WEAPON_ART,WEAPON_COLS,weaponArtFrame} from './approved-actors.js?v=vr1235';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
@@ -111,7 +111,7 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  }
  function getFX(i){if(!fxPool[i]){const f=sprite(maps.fx,FX_COLS,FX_ROWS.length,2,2,false);f.material.depthWrite=false;scene.add(f.obj);fxPool[i]=f;}return fxPool[i];}
  const weaponPool=[];
- function drawWeapon(q,t,i){const spec=WEAPON_ART[q.weaponArt],map=nativeApproved.weapons;if(!spec||!map||i>=48)return false;let f=weaponPool[i];if(!f){f=sprite(map,3,1,spec.size,spec.size,false);f.material.depthWrite=false;scene.add(f.obj);weaponPool[i]=f;}setFrame(f,spec.col,0);f.obj.position.set(q.x,.96,q.z);f.obj.scale.set(spec.size,spec.size,1);f.material.opacity=1;f.material.rotation=spec.spin?-t*spec.spin:Math.atan2(-q.dz*.64,q.dx);f.obj.visible=true;return true;}
+ function drawWeapon(q,t,i){const spec=WEAPON_ART[q.weaponArt],map=nativeApproved.weapons;if(!spec||!map||i>=48)return false;let f=weaponPool[i];if(!f){f=sprite(map,WEAPON_COLS,1,spec.size,spec.size,false);f.material.depthWrite=false;scene.add(f.obj);weaponPool[i]=f;}setFrame(f,weaponArtFrame(spec,t),0);f.obj.position.set(q.x,.96,q.z);f.obj.scale.set(spec.size,spec.size,1);f.material.opacity=1;f.material.rotation=spec.frames?0:spec.spin?-t*spec.spin:Math.atan2(-q.dz*.64,q.dx);f.obj.visible=true;return true;}
  function effects(list,clones,projectiles,t,dt,quality,player,boss=null){
   drawTrails(dt);rasPool.begin();approvedUsed=windUsed=0;for(const f of [...approvedFX,...windFX])f.obj.visible=false;let wn=0,kn=0,n=0,limit=quality===1?48:quality===.75?32:20;
   function add(type,x,y,z,size,col,alpha=1,rotation=0,red=false){

@@ -1,0 +1,41 @@
+{
+  "version": "VR12.3.5",
+  "throwAtlas": "naruto-vr1235-throws.png",
+  "throwGrid": [
+    4,
+    4
+  ],
+  "weaponAtlas": "naruto-vr1235-weapons.png",
+  "weaponGrid": [
+    18,
+    1
+  ],
+  "weaponCell": [
+    48,
+    48
+  ],
+  "projectileArt": {
+    "kunai": {
+      "col": 0,
+      "size": 0.92,
+      "spin": 0
+    },
+    "shuriken": {
+      "col": 1,
+      "size": 1,
+      "spin": 24
+    },
+    "fuma": {
+      "col": 2,
+      "size": 2,
+      "spin": 5.8,
+      "frames": 16
+    }
+  },
+  "mainAtlasUnchanged": true,
+  "normalShurikenBinding": null,
+  "changedThrowColumns": [
+    2
+  ],
+  "approved": false
+}

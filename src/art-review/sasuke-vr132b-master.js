@@ -5,11 +5,11 @@ const P=Object.freeze({k:'#202130',K:'#181b29',d:'#25283d',h:'#343b55',H:'#48536
 // 40 rows, local y=7..46. Hair spikes, angular bangs, short sleeves,
 // pale arm warmers and shorts, wrapped calves and open-toe sandals.
 const FRONT=[
-[15,'KkK'],[12,'Kkhhdk..K'],[9,'KkdHHhddKkhK'],[8,'KkhHHhhddkhhK'],
-[7,'KkhHhhdhdddhhdK'],[7,'KkhhhdhdddhhddK'],[6,'KkhdhkdddhddddK'],
+[15,'KkK'],[12,'Kkhhdk..K'],[9,'KkdHHhddKkhK'],[8,'KkhHHhhddkhhdK'],
+[7,'KkhHhhdhdddhhdK'],[7,'KkhhhdhdddhhddKkK'],[6,'KkhdhkdddhddddKkK'],
 [6,'KkdhkBTvTTtBkddK'],[6,'KkdkbTTttTvbKdhK'],
-[7,'KkdKofpBbtBpfKk'],[7,'KdkKpqeepqeefoK'],
-[8,'KdksoepfoepfsK'],[8,'KkofpppffppfoK'],
+[7,'KkdKofpBbtBpfKk'],[7,'KdkKpeefpeefoKk'],
+[8,'KdksoqefoeqfsK'],[8,'KkofpppffppfoK'],
 [9,'Ksofppfofpfsk'],[10,'KsofppppfosK'],[11,'KksoffosK'],
 [11,'KnBoffoBnK'],[10,'KncbnBBbcnK'],
 [8,'KncbCBnBBcBnK'],[7,'KnBcBBbnBcBBbnK'],
@@ -26,10 +26,10 @@ const FRONT=[
 ];
 const LEFT=[
 [15,'KkK..K'],[12,'KkhhdkkhK'],[9,'KkdHHhhddkhhK'],[8,'KkhHHhhdddhdhK'],
-[7,'KkhHhhddhdddhhdK'],[7,'KkhhhdhdddhddkK'],[6,'KkdhhKdddhdddhK'],
-[6,'KkdkbTTvTbddddkK'],[6,'KkdKBTtttbdddhK'],
-[7,'KkKofpBTbKdddk'],[7,'KofpqeepfKddkK'],
-[6,'KofpefppfosKdk'],[7,'KofpppffosfKk'],
+[7,'KkhHhhddhdddhhdK'],[7,'KkhhhdhdddhddkK..K'],[6,'KkdhhKdddhdddhKkK'],
+[6,'KkdkbTTvTbddddkhK'],[6,'KkdKBTtttbdddhkkK'],
+[7,'KkKofpBTbKdddkK'],[7,'KofpeepfoKddkK'],
+[6,'KofpqeppfosKdk'],[7,'KofpppffosfKk'],
 [8,'KsofppfofsKK'],[9,'KsoffppfosK'],[10,'KksofosK'],
 [10,'KnBofBBnK'],[9,'KncbnBBBbnK'],
 [9,'KnBcBnBcBbnK'],[8,'KnBcBnBcBBbnK'],
@@ -46,7 +46,7 @@ const LEFT=[
 ];
 const BACK=[
 [15,'KkK'],[12,'Kkhhdk..K'],[9,'KkdHHhddKkhK'],[8,'KkhHHhhddkhhK'],
-[7,'KkhHhhdhdddhhdK'],[7,'KkhhhdhdddhhddK'],[6,'KkhdhhdddhddddK'],
+[7,'KkhHhhdhdddhhdK'],[6,'KkKhhhdhdddhhddKkK'],[6,'KkhdhhdddhddddKkK'],
 [6,'KkdhhddhhddhdddK'],[6,'KkdhhdhhdddhdddK'],
 [7,'Kkdhhddhhddhdk'],[7,'Kkddhddhhddhdk'],
 [8,'KkdhhddhdhddK'],[8,'KkddhddhhddkK'],

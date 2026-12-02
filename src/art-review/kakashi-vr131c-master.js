@@ -16,7 +16,7 @@ const FRONT=[
  [7,'kllwlllmhmmhmlldk'],[5,'kwlllmlllhdmhlmmdkk'],
  [6,'klllmhllmhdhmlmhkk'],[7,'kmhdmmhhdjdhmmhdk'],
  [8,'kdvvbbTTTttzvdjk'],[8,'jvbbfbbtztTtzbbk'],
- [8,'jbppeppbtztzbbsk'],[8,'kofqefpbbzzbnfsk'],
+ [8,'jbpjee pbtztzbbsk'.replace(' ','')],[8,'kofqefpbbzzbnfsk'],
  [8,'ksfpofpnbbbnnosk'],[9,'knbvvbnnnbnnsk'],
  [9,'knbvbbnnnnbnkk'],[10,'knbbnnnbnnk'],[11,'knnbbnnnk'],
  [13,'knnnnk']
@@ -55,6 +55,10 @@ export function makeKakashiMasterC(){
  for(let row=0;row<4;row++){g.save();g.translate(0,row*48);
   g.clearRect(0,0,32,18); // retain approved collar and body below head
   drawRows(g,row===0?FRONT:row===1?SIDE:row===2?SIDE_OPEN:BACK,row===2);
+  // Round the wrist/elbow and calf corners without changing the overall scale.
+  const cuts=row===0||row===3?[[5,31,6,31],[5,32,6,32],[26,30,25,30],[26,31,25,31],[9,39,10,39],[22,39,21,39]]:[[10,29,11,29],[23,27,22,27],[10,39,11,39],[21,38,20,38]];
+  const before=g.getImageData(0,row*48,32,48).data;
+  for(const [x,y,inner,iy] of cuts){const xx=row===2?31-x:x,ii=row===2?31-inner:inner;if(before[(y*32+xx)*4+3]!==255||before[(iy*32+ii)*4+3]!==255)continue;g.clearRect(xx,y,1,1);g.fillStyle='#252b3c';g.fillRect(ii,iy,1,1);}
   const pixels=g.getImageData(0,row*48,32,48).data;
   for(const [x,y,color] of row===0?FRONT_FABRIC:row===3?BACK_FABRIC:SIDE_FABRIC){let xx=row===2?31-x:x;if(pixels[(y*32+xx)*4+3]!==255)continue;g.fillStyle=color;g.fillRect(xx,y,1,1);}
   g.restore();

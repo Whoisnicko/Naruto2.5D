@@ -23,7 +23,7 @@ import {cameraProfile,fieldCameraTarget,applyFieldCamera} from './konoha-depth-c
 import {createKonohaScene} from './konoha-scene.js?v=7a7';
 import {REFERENCE_ART,ARCHITECTURE_ART} from './konoha-reference-art.js?v=7a7';
 import {MOBILITY,createMobility,updateMobility,TRAVEL} from './konoha-mobility.js?v=7a7';
-import {createVillage} from './konoha-village.js?v=7a7';
+import {createVillage} from './konoha-village.js?v=vr131d';
 import {COMBAT,actionResource} from './combat-data.js';
 import {createAudio,CONTACT_FEEL} from './feedback.js?v=6e5';
 import {createLevelUp,updateRankHUD} from './level-up-feedback.js?v=6c4d';

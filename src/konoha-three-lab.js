@@ -1,6 +1,6 @@
-import {createSprintWind,sprintWind,actorWindExclusion} from './sprint-wind.js?v=vr1239';
-import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1239';
-import {loadApprovedActors,approvedFrame,approvedDimensions,paintApprovedCell,approvedDirection,WEAPON_ART,weaponArtFrame} from './approved-actors.js?v=vr1239';
+import {createSprintWind,sprintWind,actorWindExclusion} from './sprint-wind.js?v=vr12310';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr12310';
+import {loadApprovedActors,approvedFrame,approvedDimensions,paintApprovedCell,approvedDirection,WEAPON_ART,weaponArtFrame} from './approved-actors.js?v=vr12310';
 import * as THREE from '../vendor/three.module.min.js';
 import {MAP,zones,buildings,river,roads,walls,trees,blocked,step} from './konoha-layout.js?v=7a7';
 import {makeActorSheet,ACTOR_W,ACTOR_H,ANIMS,makeFXSheet,makeRasenganSheet,rasenganHand,FX_ROWS,FX_SIZE,RAS_SIZE} from './pixel-art.js?v=3c77';
@@ -30,7 +30,7 @@ import {createLevelUp,updateRankHUD} from './level-up-feedback.js?v=6c4d';
 import {createDefeatSequence} from './defeat-sequence.js?v=6e5';
 import {createPerformanceController,PERFORMANCE_PRESETS} from './performance-core.js';
 import {CHESTS} from './world-data.js';
-import {createForestCombat} from './konoha-combat.js?v=vr1239';
+import {createForestCombat} from './konoha-combat.js?v=vr12310';
 import {meleeAreaOutline} from './field-combat-rules.js?v=6f2';
 import {campaignTestAllowed,readCampaignGod,writeCampaignGod,syncGodButton} from './campaign-test-tools.js?v=6c4';
 import {canUseAdvancedTechnique} from './kyubi-technique-rules.js?v=6c3';
@@ -47,7 +47,7 @@ const campaignRequested=new URLSearchParams(location.search).get('campaign')==='
 if(campaignRequested){try{campaignSession=window.parent!==window?window.parent.KONOHA_CAMPAIGN_BRIDGE?.acquire(window):null}catch{}if(!campaignSession){$('progress').textContent='Campaign session unavailable. Return to the pause menu.';throw Error('Campaign session unavailable');}}
 const regionalTour=!campaignSession&&new URLSearchParams(location.search).get('sandbox')==='1'&&new URLSearchParams(location.search).get('encounter')==='regional';
 let sandboxControl=null;
-const BUILD='VR12.3.9 HEAD ALIGNMENT',router=createRegionRouter({preview:!campaignSession,discovered:campaignSession?.state.world.visited||[]});let portalCooldown=0;
+const BUILD='VR12.3.10 MINIMAL NECK BRIDGE',router=createRegionRouter({preview:!campaignSession,discovered:campaignSession?.state.world.visited||[]});let portalCooldown=0;
 const mobility=createMobility(),dust=[],fx=$('dust'),fxctx=fx.getContext('2d');let dustBudget=0,animTime=0,touchRun=false,travel=null,viewCurrent=null;
 function clearMotion(){keys.clear();moveBlend=0;pace=MOBILITY.walk;resetFieldPose(actorPose);touchRun=false;mobility.held=0;mobility.speed=MOBILITY.walk;mobility.sprint=false;moving=false;$('touchrun').setAttribute('aria-pressed','false');}
 function closeTravel(){if($('travelMenu').open)$('travelMenu').close();}

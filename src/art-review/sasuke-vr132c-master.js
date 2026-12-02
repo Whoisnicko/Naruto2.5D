@@ -1,6 +1,6 @@
 // VR13.2C — native 32x48 master, sculpted silhouette and clustered pixel shading.
 // Each tuple is [left x, native pixel run]; '.' means transparent.
-// Side profile is mirrored, with lighting adjustments per orientation.
+// Side profile is mirrored; both views share the same authored geometry.
 export const SASUKE_MASTER_C=Object.freeze({id:'sasuke',width:32,height:48,columns:1,rows:4,feetY:46,worldW:1.5,worldH:2.2,directions:['down','left','right','up']});
 const P=Object.freeze({
  X:'#191a29',k:'#242537',d:'#303349',h:'#404762',H:'#555f7b',a:'#727e99',
@@ -44,7 +44,7 @@ const FRONT=[
 [7,'XWgNXbBBbBbNXgWX'],
 [7,'XwgNXbBBbbBNXgwX'],
 [8,'XfsXXNbBNNXXofX'],
-[9,'XjgwWWWgwWwg jX'.replace(' ','')],
+[9,'XjgwWWWgwWwgjX'],
 [9,'XgWWWwwXwWwgGX'],
 [9,'XwWWwgGXgwggGX'],
 [10,'XwggGX..XggGX'],
@@ -71,7 +71,7 @@ const SIDE=[
 [7,'XdXNbtTtzbNXdhX'],
 [7,'XdoXpfpofXodhdX'],
 [6,'XofpfeefpoXodhdX'],
-[5,'XsofppqpfpoXodX'],
+[6,'XofppqpfpoXodX'],
 [6,'XofpppffpooXodX'],
 [7,'XsoffpfosofXoX'],
 [8,'XsoffiofsXooX'],
@@ -114,7 +114,7 @@ const BACK=[
 [6,'XdhhhddhHhdddhhdX'],
 [7,'XdhhdhdhhdddhddX'],
 [6,'XodhhdddhhddhddoX'],
-[6,'Xfodhdhhddhdddo fX'.replace(' ','')],
+[6,'XfodhdhhddhdddofX'],
 [7,'XofdhddhhddhdfoX'],
 [8,'XfsdhdddhddhoX'],
 [9,'XodhhdddhddX'],

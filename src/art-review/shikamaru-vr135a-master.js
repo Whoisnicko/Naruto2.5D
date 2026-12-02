@@ -22,9 +22,10 @@ function emblem(a,x,y,rx,ry){const {s,l}=a;const ring=(u,v)=>Array.from({length:
 function frontBody(a,back){const {s,l,r}=a;
  // Cropped trousers, visible calves, blue open-toed sandals.
  for(const [x,shade] of [[17,false],[26,true]]){
- s([[x,52],[x+5.5,52],[x+5,63],[x+6,66],[x+5,69.5],[x-4,69.5],[x-4,67.4],[x,63]],shade?'skinD':'skin','ink');
+ const orient=pts=>pts.map(([u,v])=>[shade?2*x+5-u:u,v]);
+ s(orient([[x,52],[x+5.5,52],[x+5,63],[x+6,66],[x+5,69.5],[x-4,69.5],[x-4,67.4],[x,63]]),shade?'skinD':'skin','ink');
  s([[x,62],[x+5.4,62],[x+5.6,64.7],[x,64.7]],'wrap','ink');l(x+.4,63.4,x+5,63.4,'wrapD');
- s([[x,64],[x+5,64],[x+6,66],[x+5,69.5],[x-4,69.5],[x-4,67.4]],'blue','ink');l(x+.4,65.2,x+4.8,65.2,'blueL');if(!back)r(x-3,68,3.6,.9,'skinL');
+ s(orient([[x,64],[x+5,64],[x+6,66],[x+5,69.5],[x-4,69.5],[x-4,67.4]]),'blue','ink');l(x+.4,65.2,x+4.8,65.2,'blueL');if(!back)r(shade?x+4.4:x-3,68,3.6,.9,'skinL');
  }
  s([[15.5,40],[32.5,40],[33.5,49],[32.5,58],[25.5,58.5],[24,50],[22.5,58.5],[15.5,58],[14.5,49]],'pants','ink');
  s([[16,42],[22,42],[22.6,49],[20.6,56.7],[16.2,57]],'pantsL');s([[29,42],[32,42],[32.7,49],[31.7,57],[27.5,57],[26,50]],'pantsD');

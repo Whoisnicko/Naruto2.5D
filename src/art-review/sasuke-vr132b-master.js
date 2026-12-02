@@ -26,7 +26,7 @@ const FRONT=[
 ];
 const LEFT=[
 [15,'KkK..K'],[12,'KkhhdkkhK'],[9,'KkdHHhhddkhhK'],[8,'KkhHHhhdddhdhK'],
-[7,'KkhHhhddhdddhhdK'],[7,'KkhhhdhdddhddkK..K'],[6,'KkdhhKdddhdddhKkK'],
+[7,'KkhHhhddhdddhhdK'],[7,'KkhhhdhdddhddkKkK'],[6,'KkdhhKdddhdddhKkK'],
 [6,'KkdkbTTvTbddddkhK'],[6,'KkdKBTtttbdddhkkK'],
 [7,'KkKofpBTbKdddkK'],[7,'KofpeepfoKddkK'],
 [6,'KofpqeppfosKdk'],[7,'KofpppffosfKk'],

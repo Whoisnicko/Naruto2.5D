@@ -1,27 +1,26 @@
 {
-  "version": "VR12.2.3-art-review",
-  "atlas": "naruto-vr1223-reactions-candidate.png",
+  "version": "VR12.2.4",
+  "approved": true,
+  "runtimeGrid": [
+    26,
+    4
+  ],
   "cell": [
     128,
     128
   ],
-  "grid": [
-    5,
-    4
-  ],
-  "directionOrder": [
-    "down",
-    "left",
-    "right",
-    "up"
-  ],
-  "columns": [
-    "finisherReady",
-    "finisherStrike",
-    "hurt",
-    "fallen",
-    "recover"
-  ],
   "combatScale": 0.95,
-  "approved": false
+  "sourceAtlases": [
+    "naruto-vr1213-locomotion.png",
+    "art-review/naruto-vr122-combat-candidate.png",
+    "art-review/naruto-vr1223-reactions-candidate.png"
+  ],
+  "reactionColumns": {
+    "finisherReady": 21,
+    "finisherStrike": 22,
+    "hurt": 23,
+    "fallen": 24,
+    "recover": 25
+  },
+  "recoveryVisualSeconds": 0.22
 }

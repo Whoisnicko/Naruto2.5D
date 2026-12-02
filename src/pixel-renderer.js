@@ -1,6 +1,6 @@
-import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1222';
-import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1222';
-import {loadApprovedActors,approvedFrame,approvedDimensions,NARUTO_COLS} from './approved-actors.js?v=vr1222';
+import {WIND_COUNT,createSprintWind,sprintWind} from './sprint-wind.js?v=vr1224';
+import {RAS_FORM,rasOrb,rasOrbSize,orbFrame,windFrame,windSize} from './ras-assistant.js?v=vr1224';
+import {loadApprovedActors,approvedFrame,approvedDimensions,NARUTO_COLS,REACTION_ART} from './approved-actors.js?v=vr1224';
 import {KYUBI_ASSETS} from './kyubi-assets.js';
 import {COMBAT} from './combat-data.js';
 import {roleFor} from './enemy-ai.js';
@@ -81,15 +81,16 @@ export function createPixelSystem(scene,{clearFog=false}={}){
  function show(a,kind,dt=0){
   let item=active.get(a);
   if(item&&item.kind!==kind){if(item.approvedLayers)for(const layer of Object.values(item.approvedLayers))layer.obj.visible=false;item.obj.visible=item.shadow.visible=false;free[item.kind].push(item);active.delete(a);item=null;}
-  if(!item){item=free[kind].pop()||makeActor(kind);item.clock=0;item.trailAt=-99;item.lastAnim=null;item.pose={state:null,age:0,gait:0,brake:0,sx:1,sy:1};active.set(a,item);}
+  if(!item){item=free[kind].pop()||makeActor(kind);item.clock=0;item.trailAt=-99;item.lastAnim=null;item.wasFallen=false;item.recoverLeft=0;item.pose={state:null,age:0,gait:0,brake:0,sx:1,sy:1};active.set(a,item);}
   item.seen=generation;item.clock+=dt;item.obj.visible=item.shadow.visible=true;
   const row=direction(a.dirX||0,a.dirZ??1),pose=advancePose(item.pose,a,Math.max(0,Math.min(.1,dt))),anim=frameFor(a,item.clock,kind==='player'?pose:null);
   const safeScale=kind==='player'&&!a.fallen;item.obj.scale.set(1.80*item.baseScale*(safeScale?pose.sx:1),2.40*item.baseScale*(safeScale?pose.sy:1),1);
   if(kind==='player'){try{const red=a.character==='naruto'&&(a.kyubiLeft>0||a.anim?.kyubi),sheet=gearSheet(a.equipment,characterFor(a.character).art,red);if(item.map.image!==sheet){item.map.image=sheet;item.map.needsUpdate=true;}}catch(e){console.warn('Equipment art fallback',e);}}
   setFrame(item,anim.col,row);
   const useApproved=((kind==='player'&&a.character==='naruto')||kind==='clone'||kind==='kabuto')&&!a.kyubiLeft&&!a.kyubi&&!a.anim?.kyubi;
-  const choice=useApproved?approvedFrame(a,item.clock,kind==='kabuto'):null,source=choice?.source,baseMap=source==='special'?approvedMap:nativeApproved[source];
-  if(baseMap){item.approvedLayers??={};let layer=item.approvedLayers[source];if(!layer){layer=sprite(baseMap,source==='special'?16:source==='kabuto'?7:NARUTO_COLS,source==='special'?10:4,approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,true);scene.add(layer.obj);item.approvedLayers[source]=layer;}for(const l of Object.values(item.approvedLayers))l.obj.visible=l===layer;item.approved=layer;setFrame(layer,source==='special'?choice.col%16:choice.col,source==='special'?Math.floor(choice.col/16):row);item.obj.visible=false;layer.obj.position.set(a.x,.035+(a.air||0)+approvedDimensions(source,choice.col).baseY,a.z);layer.obj.scale.set(approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,1);layer.material.opacity=kind==='clone'?.92:1;layer.material.color.setHex(a.flash>0?0xffe8cb:0xffffff);layer.material.rotation=a.fallen?-Math.PI/2:0;}else{if(item.approvedLayers)for(const l of Object.values(item.approvedLayers))l.obj.visible=false;if(useApproved&&kind!=='kabuto')item.obj.visible=false;}
+  if(a.fallen)item.recoverLeft=0;else if(item.wasFallen)item.recoverLeft=.22;else item.recoverLeft=Math.max(0,item.recoverLeft-dt);if(a.motion||a.anim||a.guarding||a.guard||a.charging)item.recoverLeft=0;item.wasFallen=!!a.fallen;
+  const choice=useApproved?approvedFrame({...a,visualRecover:item.recoverLeft},item.clock,kind==='kabuto'):null,source=choice?.source,baseMap=source==='special'?approvedMap:nativeApproved[source];
+  if(baseMap){item.approvedLayers??={};let layer=item.approvedLayers[source];if(!layer){layer=sprite(baseMap,source==='special'?16:source==='kabuto'?7:NARUTO_COLS,source==='special'?10:4,approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,true);scene.add(layer.obj);item.approvedLayers[source]=layer;}for(const l of Object.values(item.approvedLayers))l.obj.visible=l===layer;item.approved=layer;setFrame(layer,source==='special'?choice.col%16:choice.col,source==='special'?Math.floor(choice.col/16):row);item.obj.visible=false;layer.obj.position.set(a.x,.035+(a.air||0)+approvedDimensions(source,choice.col).baseY,a.z);layer.obj.scale.set(approvedDimensions(source,choice.col).worldW,approvedDimensions(source,choice.col).worldH,1);layer.material.opacity=kind==='clone'?.92:1;layer.material.color.setHex(a.flash>0?0xffe8cb:0xffffff);layer.material.rotation=a.fallen&&source!=='naruto'?-Math.PI/2:0;}else{if(item.approvedLayers)for(const l of Object.values(item.approvedLayers))l.obj.visible=false;if(useApproved&&kind!=='kabuto')item.obj.visible=false;}
 
   const fall=a.fallen?(Number.isFinite(a.deathFall)?Math.max(0,Math.min(1,a.deathFall)):1):0;item.obj.center.set(.5,fall*.5);item.material.rotation=-Math.PI/2*fall;item.obj.position.set(a.x,.035+fall*.245+(a.air||0)*(1-fall),a.z);item.shadow.position.set(a.x,.024,a.z);item.shadow.scale.set(kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,kind==='whiteSerpent'?2:kind==='shukaku'?1.85:1,1);
   item.material.opacity=a.waterClone?.66:kind==='clone'?.84:1;item.material.color.setHex(a.shieldLeft>0?0xa5e5ff:a.waterClone?0x79d5ee:a.kyubiLeft>0||a.kyubi?0xffb8a0:a.flash>0?0xffe8cb:a.guard?0xffd98b:a.substitution>0?0xc9f1e4:a.hit>0&&!a.anim?0xffc1a3:a.patrol||a.temporary?(roleFor(a).tint||0xffffff):0xffffff);item.material.opacity=a.invuln>0&&kind==='player'?.75:a.role==='assassin'&&a.ai==='flank'?.55:item.material.opacity;

@@ -3,11 +3,43 @@ export const MASTER_SPEC=Object.freeze({w:128,h:128,worldW:128*2.2/76,worldH:128
 function placeholder(w,h,key){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(key==='naruto'){for(let i=0;i<4;i++)for(let j=0;j<15;j++){const bx=j*128;x.fillStyle='#e99235';x.fillRect(bx+49,i*128+75,30,52);x.fillStyle='#294d84';x.fillRect(bx+49,i*128+75,30,17);x.fillStyle='#f4cb50';x.fillRect(bx+53,i*128+50,22,25);}}else if(key==='kabuto'){x.fillStyle='#807d9d';for(let i=0;i<4;i++)for(let j=0;j<7;j++)x.fillRect(j*32+9,i*48+9,14,36);}return c;}
 // Assemble both approved PNGs without resampling; a single actor texture in both renderers.
 export const NARUTO_COLS=32;
-function readActorImage(file,w,h){return new Promise(resolve=>{const img=new Image();img.onload=()=>{if(img.width!==w||img.height!==h){console.warn('VR12 asset dimensions',file);resolve(null);}else resolve(img);};img.onerror=()=>{console.warn('VR12 asset fallback',file);resolve(null);};img.src=new URL('../assets/'+file+'?v=vr1235',import.meta.url).href;});}
+function readActorImage(file,w,h){return new Promise(resolve=>{const img=new Image();img.onload=()=>{if(img.width!==w||img.height!==h){console.warn('VR12 asset dimensions',file);resolve(null);}else resolve(img);};img.onerror=()=>{console.warn('VR12 asset fallback',file);resolve(null);};img.src=new URL('../assets/'+file+'?v=vr1239',import.meta.url).href;});}
+
+// VR12.3.9: rigid translation of the existing master head, not another neck fill.
+// Anchors measured on the original native 128x128 locomotion cells.
+// Coordinates use left-facing orientation; right-facing art keeps its own pixels.
+export const SPRINT_HEAD_ANCHORS=Object.freeze([
+ [1,8,60,50],[1,9,61,50],[1,10,67,48],[1,11,62,46],[1,12,61,53],[1,13,64,50],[1,14,63,51],
+ [2,8,61,47],[2,9,62,50],[2,10,67,48],[2,11,63,48],[2,12,62,50],[2,13,63,50],[2,14,68,50]
+].map(Object.freeze));
+export const SPRINT_HEAD_OFFSET=Object.freeze({rear:5,down:3});
+export function repairSprintNeck(ctx){
+ const image=ctx.getImageData(0,0,1920,512),d=image.data,w=image.width;
+ let moved=0;
+ for(const [row,col,top,jaw] of SPRINT_HEAD_ANCHORS){
+  const at=(x,y)=>((row*128+y)*w+col*128+(row===2?127-x:x))*4;
+  const face=at(jaw+3,top+25),edge=at(jaw,top+25);
+  if(d[face+3]!==255||d[edge+3]!==255||d[face]<200||d[edge]>90)continue;
+  const head=[];
+  for(let y=top;y<=top+26;y++)for(let x=jaw-15;x<=jaw+24+(row===2&&y===top+17?1:0);x++){
+   if(y===top+26&&x>jaw+(row===2?3:2))continue;
+   const i=at(x,y);if(d[i+3]!==255)continue;
+   head.push([x,y,d.slice(i,i+4)]);
+  }
+  if(head.length<200)continue;
+  // Clear the old layer before composing, preserving the exact RGBA values.
+  for(const [x,y] of head){const i=at(x,y);d.fill(0,i,i+4);}
+  for(const [x,y,color] of head)d.set(color,at(x+SPRINT_HEAD_OFFSET.rear,y+SPRINT_HEAD_OFFSET.down));
+  moved+=head.length;
+ }
+ if(moved)ctx.putImageData(image,0,0);
+ return moved;
+}
+
 export function loadApprovedActors(onReady=()=>{}){
  const result={naruto:null,throw:null,weapons:null,kabuto:null,special:null,rasVfx:null};const tasks=[];
  const publish=(key,c)=>{result[key]=c;onReady(key,c);};
- tasks.push(Promise.all([readActorImage('naruto-vr1213-locomotion.png',1920,512),readActorImage('art-review/naruto-vr122-combat-candidate.png',768,512),readActorImage('art-review/naruto-vr1223-reactions-candidate.png',640,512),readActorImage('art-review/naruto-vr1232-jutsu-candidate.png',768,512),readActorImage('art-review/naruto-vr1235-throws.png',512,512)]).then(([loc,combat,reactions,jutsu,throws])=>{const c=document.createElement('canvas');c.width=NARUTO_COLS*128;c.height=512;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(loc||placeholder(1920,512,'naruto'),0,0);if(combat&&loc)ctx.drawImage(combat,1920,0);else for(let row=0;row<4;row++)for(let col=15;col<21;col++)ctx.drawImage(c,0,row*128,128,128,col*128,row*128,128,128);if(reactions&&loc)ctx.drawImage(reactions,2688,0);else for(let row=0;row<4;row++)for(let col=21;col<26;col++)ctx.drawImage(c,(col<23?17:0)*128,row*128,128,128,col*128,row*128,128,128);if(jutsu&&loc)ctx.drawImage(jutsu,3328,0);else for(let row=0;row<4;row++)for(let col=26;col<NARUTO_COLS;col++)ctx.drawImage(c,0,row*128,128,128,col*128,row*128,128,128);publish('naruto',c);const tc=document.createElement('canvas');tc.width=512;tc.height=512;const tx=tc.getContext('2d');tx.imageSmoothingEnabled=false;if(throws&&loc)tx.drawImage(throws,0,0);else for(let row=0;row<4;row++)for(let col=0;col<4;col++)tx.drawImage(c,(col%2?30:16)*128,row*128,128,128,col*128,row*128,128,128);publish('throw',tc);}));
+ tasks.push(Promise.all([readActorImage('naruto-vr1213-locomotion.png',1920,512),readActorImage('art-review/naruto-vr122-combat-candidate.png',768,512),readActorImage('art-review/naruto-vr1223-reactions-candidate.png',640,512),readActorImage('art-review/naruto-vr1232-jutsu-candidate.png',768,512),readActorImage('art-review/naruto-vr1235-throws.png',512,512)]).then(([loc,combat,reactions,jutsu,throws])=>{const c=document.createElement('canvas');c.width=NARUTO_COLS*128;c.height=512;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(loc||placeholder(1920,512,'naruto'),0,0);if(loc)repairSprintNeck(ctx);if(combat&&loc)ctx.drawImage(combat,1920,0);else for(let row=0;row<4;row++)for(let col=15;col<21;col++)ctx.drawImage(c,0,row*128,128,128,col*128,row*128,128,128);if(reactions&&loc)ctx.drawImage(reactions,2688,0);else for(let row=0;row<4;row++)for(let col=21;col<26;col++)ctx.drawImage(c,(col<23?17:0)*128,row*128,128,128,col*128,row*128,128,128);if(jutsu&&loc)ctx.drawImage(jutsu,3328,0);else for(let row=0;row<4;row++)for(let col=26;col<NARUTO_COLS;col++)ctx.drawImage(c,0,row*128,128,128,col*128,row*128,128,128);publish('naruto',c);const tc=document.createElement('canvas');tc.width=512;tc.height=512;const tx=tc.getContext('2d');tx.imageSmoothingEnabled=false;if(throws&&loc)tx.drawImage(throws,0,0);else for(let row=0;row<4;row++)for(let col=0;col<4;col++)tx.drawImage(c,(col%2?30:16)*128,row*128,128,128,col*128,row*128,128,128);publish('throw',tc);}));
  tasks.push(readActorImage('art-review/naruto-vr1235-weapons.png',864,48).then(img=>{if(img){const c=document.createElement('canvas');c.width=864;c.height=48;c.getContext('2d').drawImage(img,0,0);publish('weapons',c);}}));
  for(const [key,file,w,h] of [['kabuto','characters/kabuto-b-vr88.png',224,192],['special','naruto-vr112-special.png',1024,640],['rasVfx','rasengan-vr112-vfx.png',2048,256]])tasks.push(readActorImage(file,w,h).then(img=>{const c=placeholder(w,h,key);if(img){const ctx=c.getContext('2d');ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0);}publish(key,c);}));
  result.ready=Promise.all(tasks);return result;

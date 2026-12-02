@@ -1,0 +1,2 @@
+# VR13.7 — final master approved
+Teuchi A approved 7/10 on 2026-12-02. All seven new static masters approved. Animation/gameplay integration remains pending. Next VR14.1 shared atlas infrastructure and locomotion test lab. Production https://naruto2-5d.pages.dev/ ; GitHub https://github.com/Whoisnicko/Naruto2.5D ; approved Teuchi preview https://5abca9d5.naruto2-5d.pages.dev/teuchi-character-art-lab.html .

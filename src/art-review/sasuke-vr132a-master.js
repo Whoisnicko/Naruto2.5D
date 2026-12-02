@@ -10,7 +10,7 @@ const PALETTE=Object.freeze({
  w:'#e2dfd8', W:'#f5f1e7', g:'#b9bfc3', G:'#929eaa', j:'#606f80',
  r:'#b44e54', R:'#df7876', u:'#eee1db', x:'#192638'
 });
-const TOP=4;
+const TOP=3;
 const FRONT=[
  [16,'k'],[14,'kdkdk'],[11,'kdhdhhdk'],[9,'kddhHhhhddk'],
  [8,'kdhHHHhhdhddk'],[7,'kddhHHhhddhdddk'],[7,'kdhHhhdddddhdddk'],
@@ -65,7 +65,7 @@ const BACK=[
  [9,'knBBnk...knBBnk'],[9,'knbBnk...knbBnk'],[9,'knBBnk...knBBnk'],[8,'kxxxxkk...kkxxxxk']
 ];
 function drawRows(ctx,rows,mirror=false){
- if(rows.length!==43)throw Error('Unexpected Sasuke height '+rows.length);
+ if(rows.length!==44)throw Error('Unexpected Sasuke height '+rows.length);
  for(let i=0;i<rows.length;i++){const [x,run]=rows[i];for(let j=0;j<run.length;j++){const p=run[j];if(p==='.')continue;const xx=mirror?31-x-j:x+j,y=TOP+i;if(xx<1||xx>30||y>46||!PALETTE[p])throw Error('Invalid Sasuke pixel '+p+' '+xx+' '+y);ctx.fillStyle=PALETTE[p];ctx.fillRect(xx,y,1,1);}}
 }
 export function makeSasukeMaster(){

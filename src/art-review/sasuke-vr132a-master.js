@@ -13,11 +13,11 @@ const PALETTE=Object.freeze({
 const TOP=3;
 const FRONT=[
  [16,'k'],[14,'kdkdk'],[11,'kdhdhhdk'],[9,'kddhHhhhddk'],
- [8,'kdhHHHhhdhddk'],[7,'kddhHHhhddhdddk'],[7,'kdhHhhdddddhdddk'],
- [6,'kdhhhdkdddhhddddk'],[6,'kdhdkkbBTTTBbdddkk'],
+ [8,'kdhHHHhhdhddk'],[7,'kddhHHhhddhdddk'],[7,'kdhHhhdddddhdddhk'],
+ [6,'kdhhhdkdddhhddddkk'],[6,'kdhdkkbBTTTBbdddkk'],
  [7,'kdhkfobTmtmTBbdhk'],[7,'kddkfppfTtmBppdhk'],
- [7,'kdksfpefpfoefpskk'],[8,'kksfqifpffqifosk'],[8,'kkofppfpfpfpfosk'],
- [9,'ksfpppfofppfosk'],[10,'koffffefffosk'],[11,'koffffffosk'],[12,'ksoffosk'],
+ [7,'kdksfpeefpoeefskk'],[8,'kksfqeppffeqfosk'],[8,'kkofppfpfpfpfosk'],
+ [9,'ksfpppfofppfosk'],[10,'koffffofffosk'],[11,'koffffffosk'],[12,'ksoffosk'],
  [11,'knBBfobBnk'],[9,'kncBBnBBcbnk'],[8,'kncBBbnBBBcbnk'],
  [7,'kncCBBbnBBBcBbnk'],[7,'kBccBBBBnBBBBCbnk'],
  [6,'knBcBBbnBBBBBBcBnk'],[6,'kNBcBBbnBBBBBnBBnk'.replace('N','n')],
@@ -34,8 +34,8 @@ const LEFT=[
  [8,'kdhHHhhdddkk'],[7,'kdHHhhdhddddk'],[6,'kdhhhhdddhddddk'],
  [6,'kdhhddkkdhhddddk'],[7,'kdkkbBTttBbddddk'],
  [7,'kdkfBTmTtBbdddhk'],[7,'kkofppTtBbbdddk'],
- [7,'kofpefppfkkdddk'],[6,'kofqiefpffskdddk'],[7,'koffffpffsokddk'],
- [8,'ksfppffosofkdk'],[9,'kofffeffofkkk'],[10,'koffffoskk'],
+ [7,'kofeefppfkkdddk'],[6,'kofqeepffskdddk'],[7,'koffffpffsokddk'],
+ [8,'ksfppffosofkdk'],[9,'kofffoffofkkk'],[10,'koffffoskk'],
  [11,'ksffosk'],[11,'knbffbBnk'],[10,'kncBBbBBnk'],[9,'kncBBnBBBnk'],
  [9,'kbcCBnBBBbknk'],[8,'kncBBnBccBnbnk'],[8,'knbBBnBccBnbnk'],
  [8,'knbBBnBBcBnbnk'],[8,'knbBBnBBbBnbnk'],[8,'knbBBnBbBBnbnk'],
@@ -48,8 +48,8 @@ const LEFT=[
 // Back keeps the same head mass and high collar; Uchiha fan on the shirt.
 const BACK=[
  [16,'k'],[14,'kdkdk'],[11,'kdhdhhdk'],[9,'kddhHhhhddk'],
- [8,'kdhHHHhhdhddk'],[7,'kddhHHhhddhdddk'],[7,'kdhHhhdddddhdddk'],
- [6,'kdhhhdkdddhhddddk'],[6,'kdhdhhdddhhdddddk'],
+ [8,'kdhHHHhhdhddk'],[7,'kddhHHhhddhdddk'],[7,'kdhHhhdddddhdddhk'],
+ [6,'kdhhhdkdddhhddddkk'],[6,'kdhdhhdddhhdddddk'],
  [7,'kdhHhhdddhhddddk'],[7,'kdhhhddhhdhdddk'],[7,'kddhhddhhddhddk'],
  [8,'kdhhdddhhddhddk'],[8,'kddhddhhdddhddk'],[9,'kdddhdddhdddk'],
  [10,'kddhdddhddk'],[11,'kdddhdhddk'],[12,'kdddddkk'],

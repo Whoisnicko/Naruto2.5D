@@ -1,35 +1,32 @@
 {
-  "version": "VR12.3.2-art-review",
-  "approved": false,
-  "atlas": "naruto-vr1232-jutsu-candidate.png",
+  "version": "VR12.3.3",
+  "approved": true,
+  "runtimeGrid": [
+    32,
+    4
+  ],
   "cell": [
     128,
     128
   ],
-  "grid": [
-    6,
-    4
+  "combatScale": 0.95,
+  "jutsuColumns": {
+    "sealPrepare": 26,
+    "sealHold": 27,
+    "palmUp": 28,
+    "assistant": 29,
+    "thrust": 30,
+    "recover": 31
+  },
+  "formation": {
+    "separation": 1.42,
+    "handHeight": 1.04
+  },
+  "sourceAtlases": [
+    "naruto-vr1213-locomotion.png",
+    "art-review/naruto-vr122-combat-candidate.png",
+    "art-review/naruto-vr1223-reactions-candidate.png",
+    "art-review/naruto-vr1232-jutsu-candidate.png"
   ],
-  "directionOrder": [
-    "down",
-    "left",
-    "right",
-    "up"
-  ],
-  "columns": [
-    "sealPrepare",
-    "sealHold",
-    "rasenganPalmUp",
-    "assistantHands",
-    "rasenganThrust",
-    "recover"
-  ],
-  "changedColumns": [
-    1
-  ],
-  "changedCells": 4,
-  "unchangedCells": 20,
-  "combatScaleIntended": 0.95,
-  "bakedVFX": false,
-  "notes": "Preserve the approved preparation head and lower body; composite previously approved seal hands and arms only. No resampling. Visual approval of collar and arm transition pending."
+  "normalRasenganOnly": true
 }

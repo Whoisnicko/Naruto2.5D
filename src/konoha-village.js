@@ -1,6 +1,7 @@
 import {NPCS,DIALOGUES} from './world-data.js';
 import {createVillageServices} from './konoha-services.js?v=7a7';
 import {CHARACTERS} from './character-data.js';
+import {makeKakashiMasterD} from './art-review/kakashi-vr131d-master.js';
 import {makeActorSheet,ACTOR_W,ACTOR_H,ANIMS} from './pixel-art.js';
 
 // Coordinates are lab-only, never the legacy save positions. All original NPC IDs are retained.
@@ -16,6 +17,8 @@ export function createVillage({THREE,scene,billboards,shadow,blocked,step,clearM
  let hero=campaignSession?.state.p.character||'naruto',nearest=null,openedNPC=null,mode='dialog',position=null,activeNow=false,currentRegion='konoha';
  const services=createVillageServices(campaignSession?.state||null);
  const getSheet=kind=>{if(!sheets.has(kind)){let sheet=null;try{sheet=makeActorSheet(kind)}catch{}sheets.set(kind,sheet)}return sheets.get(kind)};
+ // The approved master is static; use it in dialogue only until locomotion is reviewed.
+ let kakashiPortrait=null;try{kakashiPortrait=makeKakashiMasterD()}catch{}
  const select=document.createElement('select');select.id='villageHero';select.setAttribute('aria-label','Playable character');
  for(const [id,data] of Object.entries(CHARACTERS)){const o=document.createElement('option');o.value=id;o.textContent=data.name;select.append(o)}
  select.value=hero;select.disabled=!!campaignSession;$('buttons').append(select);if(campaignSession)onSelect(hero,getSheet(CHARACTERS[hero].art));
@@ -70,7 +73,7 @@ export function createVillage({THREE,scene,billboards,shadow,blocked,step,clearM
  journal.onclick=openJournal;
  function talk(){if(dialog.open||!activeNow)return false;if(!nearest){if(currentRegion==='konoha'&&position&&services.nearSupply(position)){const err=services.collect(position);hint.textContent=err||'Supplies collected: Rogue Cloth ×3';return !err}return false}if(!available(nearest))return false;openedNPC=nearest;mode='dialog';clearMotion();feedback('');const a=nearest;const line=DIALOGUES[a.id]?.text||'Naruto, keep training. A shinobi must know the village before setting out.';
  $('villageName').textContent=a.name;$('villageRole').textContent=a.role;$('villageLine').textContent=line;
- const c=$('villagePortrait'),g=c.getContext('2d');g.clearRect(0,0,24,32);const sheet=getSheet(a.kind);if(sheet)g.drawImage(sheet,0,0,24,32,0,0,24,32);else g.drawImage(a.tex.image,0,0);render();dialog.showModal();return true}
+ const c=$('villagePortrait'),approved=a.id==='kakashi'&&kakashiPortrait;c.width=approved?32:24;c.height=approved?48:32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);const sheet=getSheet(a.kind);if(approved)g.drawImage(kakashiPortrait,0,0,32,48,0,0,32,48);else if(sheet)g.drawImage(sheet,0,0,24,32,0,0,24,32);else g.drawImage(a.tex.image,0,0);render();dialog.showModal();return true}
  hint.onclick=talk;
  select.onchange=()=>{if(campaignSession){select.value=hero;return}if(!Object.hasOwn(CHARACTERS,select.value)){select.value=hero;return}hero=select.value;clearMotion();close();nearest=null;hint.hidden=true;onSelect(hero,getSheet(CHARACTERS[hero].art));select.blur()};
  function update(dt,p,active,discover=active,region='konoha'){currentRegion=region;position=p;activeNow=active;services.update(p,discover,region);const sp=services.resources();const status=sp.coins+' ryō · '+sp.xp+' EXP · HP '+Math.round(sp.hp)+' · CH '+Math.round(sp.chakra);if(stats.textContent!==status)stats.textContent=status;nearest=null;let best=VILLAGE_REACH;

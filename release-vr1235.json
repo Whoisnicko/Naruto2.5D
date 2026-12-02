@@ -1,0 +1,12 @@
+{
+  "version": "VR12.3.5",
+  "approvedAssetCommit": "73650ef20c4fc7cccb97f75b725cb1b00fa018a7",
+  "assets": {
+    "assets/naruto-vr1213-locomotion.png": "e31ea98559d1fc3b69b3ba574bf00ea96660a018",
+    "assets/art-review/naruto-vr122-combat-candidate.png": "d626b8632a9fdb5daae3330c9dae03a3db085edd",
+    "assets/art-review/naruto-vr1223-reactions-candidate.png": "f0358ed9fb9b3c6232cb9e4bb3320bba125d427f",
+    "assets/art-review/naruto-vr1232-jutsu-candidate.png": "618e0e608741173978f246d92e7c317780f6e7cc",
+    "assets/art-review/naruto-vr1235-throws.png": "189777d521dc496381d1fcc27f70b0d4061b13ce",
+    "assets/art-review/naruto-vr1235-weapons.png": "ce055ff00639768830baabdc3f25aa09f39126de"
+  }
+}

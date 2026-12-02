@@ -3,40 +3,37 @@ export const MASTER_SPEC=Object.freeze({w:128,h:128,worldW:128*2.2/76,worldH:128
 function placeholder(w,h,key){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(key==='naruto'){for(let i=0;i<4;i++)for(let j=0;j<15;j++){const bx=j*128;x.fillStyle='#e99235';x.fillRect(bx+49,i*128+75,30,52);x.fillStyle='#294d84';x.fillRect(bx+49,i*128+75,30,17);x.fillStyle='#f4cb50';x.fillRect(bx+53,i*128+50,22,25);}}else if(key==='kabuto'){x.fillStyle='#807d9d';for(let i=0;i<4;i++)for(let j=0;j<7;j++)x.fillRect(j*32+9,i*48+9,14,36);}return c;}
 // Assemble both approved PNGs without resampling; a single actor texture in both renderers.
 export const NARUTO_COLS=32;
-function readActorImage(file,w,h){return new Promise(resolve=>{const img=new Image();img.onload=()=>{if(img.width!==w||img.height!==h){console.warn('VR12 asset dimensions',file);resolve(null);}else resolve(img);};img.onerror=()=>{console.warn('VR12 asset fallback',file);resolve(null);};img.src=new URL('../assets/'+file+'?v=vr1238',import.meta.url).href;});}
+function readActorImage(file,w,h){return new Promise(resolve=>{const img=new Image();img.onload=()=>{if(img.width!==w||img.height!==h){console.warn('VR12 asset dimensions',file);resolve(null);}else resolve(img);};img.onerror=()=>{console.warn('VR12 asset fallback',file);resolve(null);};img.src=new URL('../assets/'+file+'?v=vr1239',import.meta.url).href;});}
 
-// VR12.3.8: reconstruct the anatomical neck under the unchanged master head.
-// Coordinates are native 128 px cell pixels, expressed in left-facing orientation.
-// Each tuple is [row, column, head top, front edge of lower jaw].
-// The right-facing rows use mirrored coordinates but keep their original colors.
-export const SPRINT_NECK_ANCHORS=Object.freeze([
+// VR12.3.9: rigid translation of the existing master head, not another neck fill.
+// Anchors measured on the original native 128x128 locomotion cells.
+// Coordinates use left-facing orientation; right-facing art keeps its own pixels.
+export const SPRINT_HEAD_ANCHORS=Object.freeze([
  [1,8,60,50],[1,9,61,50],[1,10,67,48],[1,11,62,46],[1,12,61,53],[1,13,64,50],[1,14,63,51],
  [2,8,61,47],[2,9,62,50],[2,10,67,48],[2,11,63,48],[2,12,62,50],[2,13,63,50],[2,14,68,50]
 ].map(Object.freeze));
-// A tapered, diagonally inclined neck attaches to the rear half of the jaw,
-// rather than connecting its tip to the collar with a horizontal pixel line.
-export const SPRINT_NECK_PROFILE=Object.freeze([
- [25,5,11],[26,3,12],[27,4,12],[28,5,12],[29,7,11]
-].map(Object.freeze));
+export const SPRINT_HEAD_OFFSET=Object.freeze({rear:5,down:3});
 export function repairSprintNeck(ctx){
  const image=ctx.getImageData(0,0,1920,512),d=image.data,w=image.width;
- let changed=0;
- for(const [row,col,top,jaw] of SPRINT_NECK_ANCHORS){
+ let moved=0;
+ for(const [row,col,top,jaw] of SPRINT_HEAD_ANCHORS){
   const at=(x,y)=>((row*128+y)*w+col*128+(row===2?127-x:x))*4;
   const face=at(jaw+3,top+25),edge=at(jaw,top+25);
   if(d[face+3]!==255||d[edge+3]!==255||d[face]<200||d[edge]>90)continue;
-  const skin=Array.from(d.subarray(face,face+4)),outline=Array.from(d.subarray(edge,edge+4));
-  const shade=[Math.round(skin[0]*.74),Math.round(skin[1]*.66),Math.round(skin[2]*.62),255];
-  for(const [dy,lo,hi] of SPRINT_NECK_PROFILE)for(let dx=lo;dx<=hi;dx++){
-   const i=at(jaw+dx,top+dy);
-   if(d[i+3]!==0)continue;
-   const front=dx===lo&&d[at(jaw+dx-1,top+dy)+3]===0;
-   const rear=dx===hi&&d[at(jaw+dx+1,top+dy)+3]===0;
-   d.set(front||rear?outline:dx>=hi-2||dy>=28?shade:skin,i);changed++;
+  const head=[];
+  for(let y=top;y<=top+26;y++)for(let x=jaw-15;x<=jaw+24;x++){
+   if(y===top+26&&x>jaw+(row===2?3:2))continue;
+   const i=at(x,y);if(d[i+3]!==255)continue;
+   head.push([x,y,d.slice(i,i+4)]);
   }
+  if(head.length<200)continue;
+  // Clear the old layer before composing, preserving the exact RGBA values.
+  for(const [x,y] of head){const i=at(x,y);d.fill(0,i,i+4);}
+  for(const [x,y,color] of head)d.set(color,at(x+SPRINT_HEAD_OFFSET.rear,y+SPRINT_HEAD_OFFSET.down));
+  moved+=head.length;
  }
- if(changed)ctx.putImageData(image,0,0);
- return changed;
+ if(moved)ctx.putImageData(image,0,0);
+ return moved;
 }
 
 export function loadApprovedActors(onReady=()=>{}){

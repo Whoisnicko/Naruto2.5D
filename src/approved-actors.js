@@ -21,7 +21,7 @@ export function repairSprintNeck(ctx){
   const face=at(jaw+3,top+25),edge=at(jaw,top+25);
   if(d[face+3]!==255||d[edge+3]!==255||d[face]<200||d[edge]>90)continue;
   const head=[];
-  for(let y=top;y<=top+26;y++)for(let x=jaw-15;x<=jaw+24;x++){
+  for(let y=top;y<=top+26;y++)for(let x=jaw-15;x<=jaw+24+(row===2&&y===top+17?1:0);x++){
    if(y===top+26&&x>jaw+(row===2?3:2))continue;
    const i=at(x,y);if(d[i+3]!==255)continue;
    head.push([x,y,d.slice(i,i+4)]);

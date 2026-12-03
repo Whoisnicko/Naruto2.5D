@@ -133,6 +133,8 @@ export function buildZabuza(dir,weapon=true){
  }
  if(dir===0||dir===3)front(dir===3);else profile();
  if(dir===2){for(let y=0;y<h;y++)for(let x=0;x<w/2;x++){const a=(y*w+x)*4,b=(y*w+w-1-x)*4;for(let k=0;k<4;k++){const v=pixels[a+k];pixels[a+k]=pixels[b+k];pixels[b+k]=v}}}
+ // Remove isolated single raster pixels (only 4-neighbour disconnected dots).
+ const isolated=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!pixels[i+3])continue;const adjacent=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]].some(([a,b])=>a>=0&&a<w&&b>=0&&b<h&&pixels[(b*w+a)*4+3]);if(!adjacent)isolated.push(i);}for(const i of isolated)pixels.fill(0,i,i+4);
  return pixels;
 }
 export function makeZabuzaMaster(weapon=true){const canvas=document.createElement('canvas');canvas.width=96;canvas.height=576;const ctx=canvas.getContext('2d');for(let d=0;d<4;d++){const img=ctx.createImageData(96,144);img.data.set(buildZabuza(d,weapon));ctx.putImageData(img,0,d*144)}return canvas;}
